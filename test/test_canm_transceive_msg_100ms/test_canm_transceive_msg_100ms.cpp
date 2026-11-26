@@ -1,12 +1,13 @@
 #include "test_helper.h"
 #include <unity.h>
 #include "canm.h"
-#include "rtdb.h"
+#include "rtdp.h"
 #include "mdll.h"
 #include <vector>
 #include <cstdio>
 
 using namespace std;
+using namespace rtdb;
 
 #define TEST_ti_ms_TOTAL_EXECUTION_TIME_U32 ((tU32)5000000)
 
@@ -37,15 +38,15 @@ static tB message_should_be_present_at_time(tU32 time)
     return (time > 0) && (time % 100 == 0);
 }
 
-static void update_and_write_relay_data(tU8 startEnum, tU8 endEnum)
+static void update_and_write_relay_data(tU8 startBoard, tU8 endBoard)
 {
     static tU8 relayData[16] = {0};
 
-    for (tU8 relayBoard = startEnum; relayBoard <= endEnum; ++relayBoard)
+    for (tU8 relayBoard = startBoard; relayBoard <= endBoard; ++relayBoard)
     {
-        tU8 index = relayBoard - startEnum;
+        tU8 index = relayBoard - startBoard;
         relayData[index] ^= relayBoard + (relayData[index] << 1) + 0x1F;
-        rtdb_write_tU8S((tU8SEnumT)relayBoard, relayData[index]);
+        rtdp_write<uint8_t>(RTDB_MBCM_X_ACTUALRELAYSTATES, relayData[index], relayBoard);
     }
 }
 
@@ -54,36 +55,30 @@ static void prepare_data_for_message(tU32 id)
     switch (id)
     {
         case 0x110:
-            update_and_write_relay_data(
-                (tU8)RTDB_MBCM_X_ACTUALRELAYSTATES_AU8_0,
-                (tU8)RTDB_MBCM_X_ACTUALRELAYSTATES_AU8_7
-            );
+            update_and_write_relay_data(0, 7);
             break;
 
         case 0x111:
-            update_and_write_relay_data(
-                (tU8)RTDB_MBCM_X_ACTUALRELAYSTATES_AU8_8,
-                (tU8)RTDB_MBCM_X_ACTUALRELAYSTATES_AU8_15
-            );
+            update_and_write_relay_data(8, 15);
             break;
 
         case 0x150:
         {
             static tU32 gpioData = 0xA5A5A5A5;
             gpioData ^= (gpioData << 1) + 0x1F3;
-            rtdb_write_tU32S(RTDB_DIOM_X_INPUTSTATES_U32, gpioData);
+            rtdp_write<uint32_t>(RTDB_DIOM_X_INPUTSTATES, gpioData);
             break;
         }
     }
 }
 
-static void verify_relay_message(tU32 id, tU8 startEnum)
+static void verify_relay_message(tU32 id, tU8 startBoard)
 {
     static tU8 relayData[8] = {0};
 
     for (tU8 i = 0; i < 8; ++i)
     {
-        tU8 relayBoard = startEnum + i;
+        tU8 relayBoard = startBoard + i;
         relayData[i] ^= relayBoard + (relayData[i] << 1) + 0x1F;
     }
 
@@ -108,11 +103,11 @@ static void verify_content_of_message(tU32 id)
         }
 
         case 0x110:
-            verify_relay_message(0x110, (tU8)RTDB_MBCM_X_ACTUALRELAYSTATES_AU8_0);
+            verify_relay_message(0x110, 0);
             break;
 
         case 0x111:
-            verify_relay_message(0x111, (tU8)RTDB_MBCM_X_ACTUALRELAYSTATES_AU8_8);
+            verify_relay_message(0x111, 8);
             break;
     }
 }

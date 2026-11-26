@@ -1,12 +1,14 @@
 #include "test_helper.h"
 #include <unity.h>
 #include "canm.h"
-#include "rtdb.h"
+#include "rtdp.h"
 #include "mdll.h"
 #include <vector>
 #include <cstdio>
+#include <cstring>
 
 using namespace std;
+using namespace rtdb;
 
 #define TEST_ti_ms_TOTAL_EXECUTION_TIME_U32 ((tU32) 5000000)
 
@@ -37,16 +39,9 @@ static tB message_should_be_present_at_time(tU32 time)
     return (time > 0) && (time % 1000 == 0);
 }
 
-static void update_and_write_relay_data(tU8 startEnum, tU8 endEnum)
+static rtdb_id_t meter_id(tU32 moduleIndx)
 {
-    static tU8 relayData[16] = {0};
-
-    for (tU8 relayBoard = startEnum; relayBoard <= endEnum; ++relayBoard)
-    {
-        tU8 index = relayBoard - startEnum;
-        relayData[index] ^= relayBoard + (relayData[index] << 1) + 0x1F;
-        rtdb_write_tU8S((tU8SEnumT)relayBoard, relayData[index]);
-    }
+    return (rtdb_id_t) (RTDB_MBCM_X_SDM120MREADINGS_0 + moduleIndx);
 }
 
 static void prepare_data_for_message(tU32 id)
@@ -54,14 +49,14 @@ static void prepare_data_for_message(tU32 id)
     tU32 moduleIndx = (id - 0x1F5) / 11;
     tU32 msgIndx = (id - 0x1F5) % 11;
 
-    tF32 currVal1 = rtdb_read_tF32S((tF32SEnumT)(RTDB_MBCM_X_SDM120MREADINGS_0_AF32_0 + (msgIndx * 2) + 0 + moduleIndx * 21));
+    tF32 currVal1 = rtdp_read<float>(meter_id(moduleIndx), (msgIndx * 2) + 0);
     currVal1 += id + moduleIndx + msgIndx;
-    rtdb_write_tF32S((tF32SEnumT)(RTDB_MBCM_X_SDM120MREADINGS_0_AF32_0 + (msgIndx * 2) + 0 + moduleIndx * 21), currVal1);
+    rtdp_write<float>(meter_id(moduleIndx), currVal1, (msgIndx * 2) + 0);
     if (msgIndx < 10)
     {
-        tF32 currVal2 = rtdb_read_tF32S((tF32SEnumT)(RTDB_MBCM_X_SDM120MREADINGS_0_AF32_0 + (msgIndx * 2) + 1 + moduleIndx * 21));
+        tF32 currVal2 = rtdp_read<float>(meter_id(moduleIndx), (msgIndx * 2) + 1);
         currVal2 += id + moduleIndx + msgIndx;
-        rtdb_write_tF32S((tF32SEnumT)(RTDB_MBCM_X_SDM120MREADINGS_0_AF32_0 + (msgIndx * 2) + 1 + moduleIndx * 21),currVal2);
+        rtdp_write<float>(meter_id(moduleIndx), currVal2, (msgIndx * 2) + 1);
     }
 }
 
@@ -69,7 +64,8 @@ static tF32 reencode_first_var_from_message_to_float(tU32 id)
 {
     tS32 msgPos = find_position_in_vector_for_message(id);
     tU32 raw = (messages[msgPos].data[0] << 0) | (messages[msgPos].data[1] << 8) | (messages[msgPos].data[2] << 16) | (messages[msgPos].data[3] << 24);
-    tF32 reencoded = *((tF32*)((void*)(&raw)));
+    tF32 reencoded = 0.0f;
+    memcpy(&reencoded, &raw, sizeof(reencoded));
     return reencoded;
 }
 
@@ -77,7 +73,9 @@ static tF32 reencode_second_var_from_message_to_float(tU32 id)
 {
     tS32 msgPos = find_position_in_vector_for_message(id);
     tU32 raw = (messages[msgPos].data[4] << 0) | (messages[msgPos].data[5] << 8) | (messages[msgPos].data[6] << 16) | (messages[msgPos].data[7] << 24);
-    return *((tF32*)((void*)(&raw)));
+    tF32 reencoded = 0.0f;
+    memcpy(&reencoded, &raw, sizeof(reencoded));
+    return reencoded;
 }
 
 static void verify_content_of_message(tU32 id)
@@ -85,15 +83,15 @@ static void verify_content_of_message(tU32 id)
     tU32 moduleIndx = (id - 0x1F5) / 11;
     tU32 msgIndx = (id - 0x1F5) % 11;
 
-    tF32 expected1 = rtdb_read_tF32S((tF32SEnumT)(RTDB_MBCM_X_SDM120MREADINGS_0_AF32_0 + (msgIndx * 2) + 0 + moduleIndx * 21));
+    tF32 expected1 = rtdp_read<float>(meter_id(moduleIndx), (msgIndx * 2) + 0);
     tF32 actual1 = reencode_first_var_from_message_to_float(id);
     UNITY_TEST_ASSERT_EQUAL_FLOAT(expected1, actual1, __LINE__, "Message var 1 was not decoded correctly!");
 
     if (msgIndx < 10)
     {
-        tF32 expected1 = rtdb_read_tF32S((tF32SEnumT)(RTDB_MBCM_X_SDM120MREADINGS_0_AF32_0 + (msgIndx * 2) + 1 + moduleIndx * 21));
-        tF32 actual1 = reencode_second_var_from_message_to_float(id);
-        UNITY_TEST_ASSERT_EQUAL_FLOAT(expected1, actual1, __LINE__, "Message var 2 was not decoded correctly!");
+        tF32 expected2 = rtdp_read<float>(meter_id(moduleIndx), (msgIndx * 2) + 1);
+        tF32 actual2 = reencode_second_var_from_message_to_float(id);
+        UNITY_TEST_ASSERT_EQUAL_FLOAT(expected2, actual2, __LINE__, "Message var 2 was not decoded correctly!");
     }
 }
 

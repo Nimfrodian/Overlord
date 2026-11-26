@@ -66,5 +66,10 @@ tU16 crcm_CRC16_Modbus(tU8* str, tU32 usDataLen)
 
 tU32 crcm_CRC32(const tU8* data_U8, tU32 length_U32)
 {
-    return (tU32) esp_rom_crc32_le(0, data_U8, length_U32);
+    return crcm_CRC32_continue(0, data_U8, length_U32);
+}
+
+tU32 crcm_CRC32_continue(tU32 crc_U32, const tU8* data_U8, tU32 length_U32)
+{
+    return (tU32) esp_rom_crc32_le(crc_U32, data_U8, length_U32);
 }

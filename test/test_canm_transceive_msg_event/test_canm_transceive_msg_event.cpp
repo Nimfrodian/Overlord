@@ -1,11 +1,12 @@
 #include "test_helper.h"
 #include <unity.h>
 #include "canm.h"
-#include "rtdb.h"
+#include "rtdp.h"
 #include "mdll.h"
 #include <vector>
 #include <cstdio>
 using namespace std;
+using namespace rtdb;
 
 #define TEST_ti_ms_TOTAL_EXECUTION_TIME_U32 ((tU32) 50000)
 
@@ -44,9 +45,9 @@ static void check_event_msg_tx()
 {
     for (tU8 i = 0; i < 10; i++) // TODO: update 10 dimmer outputs
     {
-        rtdb_write_tBS((tBSEnumT)(RTDB_DIMH_S_TXDIMMERRDYFLAG_AB_0 + i), 1);
-        rtdb_write_tU16S((tU16SEnumT) (RTDB_DIMH_X_TXDIMMERVAL_AU16_0 + i), (0x5A + i));
-        rtdb_write_tU32S((tU32SEnumT) (RTDB_DIMH_TI_MS_TXDIMMERTIME_AU32_0 + i), (0xA5) + i);
+        rtdp_write<bool>(RTDB_DIMH_S_TXDIMMERRDYFLAG, true, i);
+        rtdp_write<uint16_t>(RTDB_DIMH_X_TXDIMMERVAL, (0x5A + i), i);
+        rtdp_write<uint32_t>(RTDB_DIMH_TI_MS_TXDIMMERTIME, (0xA5) + i, i);
 
         run_canm_runnable();
 
@@ -55,9 +56,10 @@ static void check_event_msg_tx()
         tU16 dimmTime_U32 = (messages[msgPos].data[0] << 0) | (messages[msgPos].data[1] << 8) | (messages[msgPos].data[2] << 16);
         tU16 dimmVal_U16 = (messages[msgPos].data[3] << 0) | (messages[msgPos].data[4] << 8);
         tU16 dimmIndx = (messages[msgPos].data[5] << 0) | (messages[msgPos].data[6] << 8) | (messages[msgPos].data[7] << 16);
-        UNITY_TEST_ASSERT_EQUAL_UINT32(rtdb_read_tU16S((tU16SEnumT) (RTDB_DIMH_X_TXDIMMERVAL_AU16_0 + i)), dimmVal_U16,  __LINE__, "Dimmer value was not properly packaged!");
-        UNITY_TEST_ASSERT_EQUAL_UINT32(rtdb_read_tU32S((tU32SEnumT) (RTDB_DIMH_TI_MS_TXDIMMERTIME_AU32_0 + i)), dimmTime_U32, __LINE__, "Dimmer time was not properly packaged!");
+        UNITY_TEST_ASSERT_EQUAL_UINT32(rtdp_read<uint16_t>(RTDB_DIMH_X_TXDIMMERVAL, i), dimmVal_U16,  __LINE__, "Dimmer value was not properly packaged!");
+        UNITY_TEST_ASSERT_EQUAL_UINT32(rtdp_read<uint32_t>(RTDB_DIMH_TI_MS_TXDIMMERTIME, i), dimmTime_U32, __LINE__, "Dimmer time was not properly packaged!");
         UNITY_TEST_ASSERT_EQUAL_UINT32((0x01 << i), dimmIndx,    __LINE__, "Dimmer index was not properly packaged!");
+        UNITY_TEST_ASSERT_EQUAL_UINT8(false, rtdp_read<bool>(RTDB_DIMH_S_TXDIMMERRDYFLAG, i), __LINE__, "Dimmer ready flag was not cleared!");
         messages.clear();
     }
 

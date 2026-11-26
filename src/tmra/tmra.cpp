@@ -1,5 +1,4 @@
 #include "tmra.h"
-#include "rtdb_vars.h"
 #include "mdll.h"
 
 static tB tmra_s_moduleInit_tB = false;

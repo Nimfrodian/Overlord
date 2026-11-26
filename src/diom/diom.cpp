@@ -1,14 +1,19 @@
 #include "diom.h"
-#include "rtdb.h"
+#include "rtdp.h"
 #include "tmra.h"
 #include "mdll.h"
-#include "rtdb.h"
+
+using namespace rtdb;
+
+#define DIOM_TI_US_FALLBACK_TASK_TIME_U32       ((tU32) 500)    ///< used if the task time cannot be read from RTDB
+#define DIOM_TI_US_FALLBACK_COOLDOWN_TIME_U32   ((tU32) 3000)   ///< used if the cooldown time cannot be read from RTDB
 
 static tB diom_s_moduleInit_tB = false;
 static tTMRA_TIMERDATA_STR diom_h_timerHandler_str = tmra_emptyTimerData_str;
 
-static tU32 diom_ti_us_task_time_U32 = rtdb_read_tU32S(RTDB_DIOM_TI_US_TASKTIME_U32);
-static tU32 diom_ti_us_cooldown_U32 = rtdb_read_tU32S(RTDB_DIOM_TI_US_COOLDOWNPERIOD_U32);
+// Copies of the RTDB values for the interrupt, which must not access RTDB. Set in diom_init and refreshed by diom_run_5ms.
+static tU32 diom_ti_us_task_time_U32 = DIOM_TI_US_FALLBACK_TASK_TIME_U32;
+static tU32 diom_ti_us_cooldown_U32 = DIOM_TI_US_FALLBACK_COOLDOWN_TIME_U32;
 
 static const tDIOM_MUXINPUTPIN_E diom_x_muxIn_astr[DIOM_MUX_NUM_OF_INPUTS_U32] =
 {
@@ -110,6 +115,20 @@ static bool IRAM_ATTR diom_run_isr(gptimer_handle_t timer, const gptimer_alarm_e
     return 1;    // return 1 to keep the timer running
 }
 
+static void diom_updateSettings(void)
+{
+    // a value that cannot be read keeps its previous value
+    tU32 value_U32 = 0;
+    if (RTDB_OK == rtdp_readChecked<uint32_t>(RTDB_DIOM_TI_US_COOLDOWNPERIOD, value_U32))
+    {
+        diom_ti_us_cooldown_U32 = value_U32;
+    }
+    if (RTDB_OK == rtdp_readChecked<uint32_t>(RTDB_DIOM_TI_US_TASKTIME, value_U32))
+    {
+        diom_ti_us_task_time_U32 = value_U32;
+    }
+}
+
 void diom_init(tDIOM_INITDATA_STR* DiomCfg)
 {
     if (true == diom_s_moduleInit_tB)
@@ -123,6 +142,8 @@ void diom_init(tDIOM_INITDATA_STR* DiomCfg)
     else
     {
         diom_s_moduleInit_tB = true;    // only init once
+
+        diom_updateSettings();  // RTDB is initialized before this module
 
         // set gpio pins as inputs/outputs
         for (uint32_t i_U32 = 0; i_U32 < DIOM_MUX_NUM_OF_INPUTS_U32; i_U32++)
@@ -153,7 +174,7 @@ void diom_init(tDIOM_INITDATA_STR* DiomCfg)
         };
         diom_h_timerHandler_str.cbs = cbsInitial;
         diom_h_timerHandler_str.timerConfig_str = timer_config;
-        diom_h_timerHandler_str.alarmConfig_str.alarm_count = rtdb_read_tU32S(RTDB_DIOM_TI_US_TASKTIME_U32);
+        diom_h_timerHandler_str.alarmConfig_str.alarm_count = diom_ti_us_task_time_U32;
         tmra_createTimer(&diom_h_timerHandler_str);
         tmra_startTimer(&diom_h_timerHandler_str);
     }
@@ -161,7 +182,6 @@ void diom_init(tDIOM_INITDATA_STR* DiomCfg)
 
 void diom_run_5ms(void)
 {
-    diom_ti_us_cooldown_U32 = rtdb_read_tU32S(RTDB_DIOM_TI_US_COOLDOWNPERIOD_U32);
-    diom_ti_us_task_time_U32 = rtdb_read_tU32S(RTDB_DIOM_TI_US_TASKTIME_U32);
-    rtdb_write_tU32S(RTDB_DIOM_X_INPUTSTATES_U32, diom_x_gpioStates_U32);    // update RTDB with new GPIO states
+    diom_updateSettings();
+    rtdp_write<uint32_t>(RTDB_DIOM_X_INPUTSTATES, diom_x_gpioStates_U32);    // update RTDB with new GPIO states
 }

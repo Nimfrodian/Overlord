@@ -1,8 +1,14 @@
 #include "canm.h"
-#include "rtdb.h"
+#include "rtdp.h"
 #include "mdll.h"
+#include <cstring>
+
+using namespace rtdb;
 
 #define CANM_ti_ms_TASK_DELAY_FALLBACK_U32 ((tU32) 5)
+
+static_assert(CANM_MAX_PWR_METERS_U32 == RTDB_MBCM_SDM120M_METER_COUNT, "Power meters of CANM and the RTDB schema must match");
+static_assert(CANM_MAX_RELAY_BOARDS_U32 * 8 == RTDB_CANM_S_TXRELAYSTATES_SIZE, "Relay states of CANM and the RTDB schema must match");
 
 static tB canm_s_moduleInit_tB = false;
 
@@ -105,51 +111,54 @@ void canm_transceive_run_5ms(void)
                     static tCANM_MSG canMsg_0x150 = {};
                     canMsg_0x150.identifier = 0x150;
                     canMsg_0x150.data_length_code = 8;
+                    // publish the states to RTDB and send what is read back from there, so that an override reaches the bus
+                    tU32 gpioStates = rtdp_read<uint32_t>(RTDB_DIOM_X_INPUTSTATES);
+                    bool txGpioStates_aB[RTDB_CANM_S_TXGPIOSTATES_SIZE] = {};
+                    for (tU8 gpioIndx_U8 = 0; gpioIndx_U8 < RTDB_CANM_S_TXGPIOSTATES_SIZE; gpioIndx_U8++)
+                    {
+                        txGpioStates_aB[gpioIndx_U8] = (gpioStates >> gpioIndx_U8) & 0x01;
+                    }
+                    rtdp_writeArray<bool>(RTDB_CANM_S_TXGPIOSTATES, txGpioStates_aB, RTDB_CANM_S_TXGPIOSTATES_SIZE, 0, rtdp_getQuality(RTDB_DIOM_X_INPUTSTATES));
+                    rtdp_readArray<bool>(RTDB_CANM_S_TXGPIOSTATES, txGpioStates_aB, RTDB_CANM_S_TXGPIOSTATES_SIZE);
                     for (tU8 byteIndx_U8 = 0; byteIndx_U8 < 4; byteIndx_U8++)
                     {
                         canMsg_0x150.data[byteIndx_U8] = 0;    // clear the data location
-                        tU32 gpioStates = rtdb_read_tU32S(RTDB_DIOM_X_INPUTSTATES_U32);
                         for (tU8 bitIndx_U8 = 0; bitIndx_U8 < 8; bitIndx_U8++)
                         {
-                            tU8 index_U8 = (RTDB_CANM_S_TXGPIOSTATES_AB_0 + (byteIndx_U8 * 8) + bitIndx_U8);
-                            rtdb_write_tBS((tBSEnumT) index_U8, gpioStates >> (byteIndx_U8*8 + bitIndx_U8) & 0x01);    // copy from GPIO state
-                            canMsg_0x150.data[byteIndx_U8] |= (rtdb_read_tBS((tBSEnumT) index_U8) << bitIndx_U8);
+                            canMsg_0x150.data[byteIndx_U8] |= (txGpioStates_aB[(byteIndx_U8 * 8) + bitIndx_U8] << bitIndx_U8);
                         }
                     }
                     canm_x_config_str.canm_send_callback(&canMsg_0x150);
                 }
-                // send 0x110 Relay feedback status
+                // send 0x110 and 0x111 Relay feedback status
                 {
+                    tU8 actualRelayStates_aU8[RTDB_MBCM_X_ACTUALRELAYSTATES_SIZE] = {};
+                    bool txRelayStates_aB[RTDB_CANM_S_TXRELAYSTATES_SIZE] = {};
+                    rtdp_readArray<uint8_t>(RTDB_MBCM_X_ACTUALRELAYSTATES, actualRelayStates_aU8, RTDB_MBCM_X_ACTUALRELAYSTATES_SIZE);
+                    for (tU8 relayIndx_U8 = 0; relayIndx_U8 < RTDB_CANM_S_TXRELAYSTATES_SIZE; relayIndx_U8++)
+                    {
+                        txRelayStates_aB[relayIndx_U8] = (actualRelayStates_aU8[relayIndx_U8 / 8] >> (relayIndx_U8 % 8)) & 0x01;
+                    }
+                    rtdp_writeArray<bool>(RTDB_CANM_S_TXRELAYSTATES, txRelayStates_aB, RTDB_CANM_S_TXRELAYSTATES_SIZE, 0, rtdp_getQuality(RTDB_MBCM_X_ACTUALRELAYSTATES));
+                    rtdp_readArray<bool>(RTDB_CANM_S_TXRELAYSTATES, txRelayStates_aB, RTDB_CANM_S_TXRELAYSTATES_SIZE);
+
                     static tCANM_MSG canMsg_0x110 = {};
+                    static tCANM_MSG canMsg_0x111 = {};
                     canMsg_0x110.identifier = 0x110;
                     canMsg_0x110.data_length_code = 8;
-                    for (tU8 byteIndx_U8 = 0; byteIndx_U8 < 8; byteIndx_U8++)
-                    {
-                        canMsg_0x110.data[byteIndx_U8] = 0;    // clear the data location
-                        for (tU8 bitIndx_U8 = 0; bitIndx_U8 < 8; bitIndx_U8++)
-                        {
-                            tU32 index_U32 = (RTDB_CANM_S_TXRELAYSTATES_AB_0 + (byteIndx_U8 * 8) + bitIndx_U8);
-                            rtdb_write_tBS((tBSEnumT) index_U32, (rtdb_read_tU8S((tU8SEnumT)(RTDB_MBCM_X_ACTUALRELAYSTATES_AU8_0 + byteIndx_U8)) >> bitIndx_U8) & 0x01);    // copy from Relay state
-                            canMsg_0x110.data[byteIndx_U8] |= (rtdb_read_tBS((tBSEnumT) index_U32) << bitIndx_U8);
-                        }
-                    }
-                    canm_x_config_str.canm_send_callback(&canMsg_0x110);
-                }
-                // send 0x111 Relay feedback status
-                {
-                    static tCANM_MSG canMsg_0x111 = {};
                     canMsg_0x111.identifier = 0x111;
                     canMsg_0x111.data_length_code = 8;
                     for (tU8 byteIndx_U8 = 0; byteIndx_U8 < 8; byteIndx_U8++)
                     {
-                        canMsg_0x111.data[byteIndx_U8] = 0;    // clear the data location
+                        canMsg_0x110.data[byteIndx_U8] = 0;    // clear the data location
+                        canMsg_0x111.data[byteIndx_U8] = 0;
                         for (tU8 bitIndx_U8 = 0; bitIndx_U8 < 8; bitIndx_U8++)
                         {
-                            tU32 index_U32 = (RTDB_CANM_S_TXRELAYSTATES_AB_64 + (byteIndx_U8 * 8) + bitIndx_U8);
-                            rtdb_write_tBS((tBSEnumT) index_U32, (rtdb_read_tU8S((tU8SEnumT)(RTDB_MBCM_X_ACTUALRELAYSTATES_AU8_8 + byteIndx_U8)) >> bitIndx_U8) & 0x01);    // copy from Relay state
-                            canMsg_0x111.data[byteIndx_U8] |= (rtdb_read_tBS((tBSEnumT) index_U32) << bitIndx_U8);
+                            canMsg_0x110.data[byteIndx_U8] |= (txRelayStates_aB[(byteIndx_U8 * 8) + bitIndx_U8] << bitIndx_U8);
+                            canMsg_0x111.data[byteIndx_U8] |= (txRelayStates_aB[64 + (byteIndx_U8 * 8) + bitIndx_U8] << bitIndx_U8);
                         }
                     }
+                    canm_x_config_str.canm_send_callback(&canMsg_0x110);
                     canm_x_config_str.canm_send_callback(&canMsg_0x111);
                 }
                 cntr_100ms = 0;
@@ -160,6 +169,9 @@ void canm_transceive_run_5ms(void)
                 {
                     tCANM_MSG canMsg_sdm120m[11] = {}; // 11 messages per power module
                     static tU8 moduleIndx = 0;  // up to CANM_MAX_PWR_METERS_U32
+                    tF32 readings_aF32[RTDB_MBCM_X_SDM120MREADINGS_0_SIZE] = {};
+                    // TODO: only send readings with good quality
+                    rtdp_readArray<float>((rtdb_id_t) (RTDB_MBCM_X_SDM120MREADINGS_0 + moduleIndx), readings_aF32, RTDB_MBCM_X_SDM120MREADINGS_0_SIZE);
                     for (tU8 i = 0; i < 11; i++)
                     {
                         canMsg_sdm120m[i].identifier = 0x1F5 + i + moduleIndx * 11;
@@ -167,17 +179,11 @@ void canm_transceive_run_5ms(void)
 
                         tU32 data_0 = 0;    //  0 - 31 bits
                         tU32 data_1 = 0;    // 32 - 63 bits
-                        tF32 data_0_f32 = 0.0f;
-                        tF32 data_1_f32 = 0.0f;
-                        // TODO: if (SIGNAL_OK == rtdb_getSS(...))
-                        data_0_f32 = rtdb_read_tF32S((tF32SEnumT)(RTDB_MBCM_X_SDM120MREADINGS_0_AF32_0 + (i * 2) + 0 + moduleIndx * 21)); // 0,2,4,6,8,10,12,14,16,18,20   21,23,25,27,29,31,33,35,37,39,41 ...
-                        data_0 = *(tU32*)((void*) &data_0_f32);
+                        memcpy(&data_0, &readings_aF32[(i * 2) + 0], sizeof(data_0));   // 0,2,4,6,8,10,12,14,16,18,20
                         if (i < 10) // Skip last one as that would be index 21 - out of bounds
                         {
-                            data_1_f32 = rtdb_read_tF32S((tF32SEnumT)(RTDB_MBCM_X_SDM120MREADINGS_0_AF32_0 + (i * 2) + 1 + moduleIndx * 21)); // 1,3,5,7,9,11,13,15,17,19   22,24,26,28,30,32,34,36,38,40 ...
-                            data_1 = *(tU32*)((void*) &data_1_f32);
+                            memcpy(&data_1, &readings_aF32[(i * 2) + 1], sizeof(data_1));   // 1,3,5,7,9,11,13,15,17,19
                         }
-                        data_1 = *(tU32*)((void*) &data_1_f32);
                         canMsg_sdm120m[i].data[0] = (data_0 >> 0) & 0xFF;
                         canMsg_sdm120m[i].data[1] = (data_0 >> 8) & 0xFF;
                         canMsg_sdm120m[i].data[2] = (data_0 >> 16) & 0xFF;
@@ -200,13 +206,15 @@ void canm_transceive_run_5ms(void)
 
             // event based
             {
-                for (tU8 i = 0; i < 10; i++) // TODO: update 10 dimmer outputs
+                bool dimmerRdyFlags_aB[10] = {};
+                rtdp_readArray<bool>(RTDB_DIMH_S_TXDIMMERRDYFLAG, dimmerRdyFlags_aB, 10);   // TODO: update 10 dimmer outputs
+                for (tU8 i = 0; i < 10; i++)
                 {
-                    if (rtdb_read_tBS((tBSEnumT)(RTDB_DIMH_S_TXDIMMERRDYFLAG_AB_0 + i)))
+                    if (dimmerRdyFlags_aB[i])
                     {
-                        rtdb_write_tBS((tBSEnumT)(RTDB_DIMH_S_TXDIMMERRDYFLAG_AB_0 + i), 0);
-                        tU32 dimmTime_U32 = rtdb_read_tU32S((tU32SEnumT) (RTDB_DIMH_TI_MS_TXDIMMERTIME_AU32_0 + i));
-                        tU16 dimmVal_U16 = rtdb_read_tU16S((tU16SEnumT) (RTDB_DIMH_X_TXDIMMERVAL_AU16_0 + i));
+                        rtdp_write<bool>(RTDB_DIMH_S_TXDIMMERRDYFLAG, false, i);
+                        tU32 dimmTime_U32 = rtdp_read<uint32_t>(RTDB_DIMH_TI_MS_TXDIMMERTIME, i);
+                        tU16 dimmVal_U16 = rtdp_read<uint16_t>(RTDB_DIMH_X_TXDIMMERVAL, i);
                         tU32 dimmMask_U32 = 0x01 << i;
                         tCANM_MSG canMsg_dimmer = {};
                         canMsg_dimmer.identifier = 0x95;
@@ -239,21 +247,14 @@ void canm_transceive_run_5ms(void)
             {
                 // message CAN_RELAY_INVERT_REQUEST_MESSAGE
                 case (0x100):
-                {
-                    for (tU8 i = 0; i < 64; i++)
-                    {
-                        tB relayInvertReq_B = (rxMessage.data[i / 8] >> (i % 8)) & 0x01;
-                        rtdb_write_tBS((tBSEnumT)(RTDB_CANM_S_RXRELAYINVERTREQ_AB_0 + i), relayInvertReq_B);
-                    }
-                    break;
-                }
                 case (0x101):
                 {
+                    bool relayInvertReq_aB[64] = {};
                     for (tU8 i = 0; i < 64; i++)
                     {
-                        tB relayInvertReq_B = (rxMessage.data[i / 8] >> (i % 8)) & 0x01;
-                        rtdb_write_tBS((tBSEnumT)(RTDB_CANM_S_RXRELAYINVERTREQ_AB_0 + i + 64), relayInvertReq_B);
+                        relayInvertReq_aB[i] = (rxMessage.data[i / 8] >> (i % 8)) & 0x01;
                     }
+                    rtdp_writeArray<bool>(RTDB_CANM_S_RXRELAYINVERTREQ, relayInvertReq_aB, 64, (0x100 == rxId) ? 0 : 64);
                     break;
                 }
                 // message CAN_DIMMER_EXT_COMMAND_MESSAGE
@@ -268,29 +269,13 @@ void canm_transceive_run_5ms(void)
                     {
                         if ((indexes_U32 >> i) & 0x01)
                         {
-                            rtdb_write_tU16S((tU16SEnumT) (RTDB_DIMH_X_TXDIMMERVAL_AU16_0 + i), dimmVal_U16);
+                            rtdp_write<uint16_t>(RTDB_DIMH_X_TXDIMMERVAL, dimmVal_U16, i);
                         }
                     }
                     break;
                 }
-                // message CAN_DIMMER_STATUS_MESSAGE_0
+                // message CAN_DIMMER_STATUS_MESSAGE_0 and CAN_DIMMER_STATUS_MESSAGE_1
                 case (0x96):
-                {
-                    tU16 dimmActVal_U16[5] = {0};
-                    dimmActVal_U16[0] = ((rxMessage.data[0] >> 0) & 0xFF) | ((rxMessage.data[1] & 0x03) << 8);
-                    dimmActVal_U16[1] = ((rxMessage.data[1] >> 2) & 0x3F) | ((rxMessage.data[2] & 0x0F) << 6);
-                    dimmActVal_U16[2] = ((rxMessage.data[2] >> 4) & 0x0F) | ((rxMessage.data[3] & 0x3F) << 4);
-                    dimmActVal_U16[3] = ((rxMessage.data[3] >> 6) & 0x03) | ((rxMessage.data[4] & 0xFF) << 2);
-                    dimmActVal_U16[4] = ((rxMessage.data[5] >> 0) & 0xFF) | ((rxMessage.data[6] & 0x03) << 8);
-
-                    rtdb_write_tU16S((tU16SEnumT) (RTDB_CANM_X_RXACTDIMMVAL_AU16_0), dimmActVal_U16[0]);
-                    rtdb_write_tU16S((tU16SEnumT) (RTDB_CANM_X_RXACTDIMMVAL_AU16_1), dimmActVal_U16[1]);
-                    rtdb_write_tU16S((tU16SEnumT) (RTDB_CANM_X_RXACTDIMMVAL_AU16_2), dimmActVal_U16[2]);
-                    rtdb_write_tU16S((tU16SEnumT) (RTDB_CANM_X_RXACTDIMMVAL_AU16_3), dimmActVal_U16[3]);
-                    rtdb_write_tU16S((tU16SEnumT) (RTDB_CANM_X_RXACTDIMMVAL_AU16_4), dimmActVal_U16[4]);
-                    break;
-                }
-                // message CAN_DIMMER_STATUS_MESSAGE_1
                 case (0x97):
                 {
                     tU16 dimmActVal_U16[5] = {0};
@@ -300,11 +285,12 @@ void canm_transceive_run_5ms(void)
                     dimmActVal_U16[3] = ((rxMessage.data[3] >> 6) & 0x03) | ((rxMessage.data[4] & 0xFF) << 2);
                     dimmActVal_U16[4] = ((rxMessage.data[5] >> 0) & 0xFF) | ((rxMessage.data[6] & 0x03) << 8);
 
-                    rtdb_write_tU16S((tU16SEnumT) (RTDB_CANM_X_RXACTDIMMVAL_AU16_5), dimmActVal_U16[0]);
-                    rtdb_write_tU16S((tU16SEnumT) (RTDB_CANM_X_RXACTDIMMVAL_AU16_6), dimmActVal_U16[1]);
-                    rtdb_write_tU16S((tU16SEnumT) (RTDB_CANM_X_RXACTDIMMVAL_AU16_7), dimmActVal_U16[2]);
-                    rtdb_write_tU16S((tU16SEnumT) (RTDB_CANM_X_RXACTDIMMVAL_AU16_8), dimmActVal_U16[3]);
-                    rtdb_write_tU16S((tU16SEnumT) (RTDB_CANM_X_RXACTDIMMVAL_AU16_9), dimmActVal_U16[4]);
+                    // each value is written on its own, so that one value out of range does not drop the others
+                    tU8 firstDimmer_U8 = (0x96 == rxId) ? 0 : 5;
+                    for (tU8 i = 0; i < 5; i++)
+                    {
+                        rtdp_write<uint16_t>(RTDB_CANM_X_RXACTDIMMVAL, dimmActVal_U16[i], firstDimmer_U8 + i);
+                    }
                     break;
                 }
                 // message CAN_DMAS_COMMAND_MESSAGE
@@ -315,9 +301,8 @@ void canm_transceive_run_5ms(void)
                 case (0x13):    // DMAS_TS8
                 case (0x14):    // DMAS_TS16
                 case (0x15):    // DMAS_TS32
-                case (0x16):    // DMAS_TF32S
-                case (0x17):    // DMAS_TBS
-                case (0x18):    // DMAS_TES
+                case (0x16):    // DMAS_TF32
+                case (0x17):    // DMAS_TB
                 {
                     canm_saveMsg(CAN_DMAS_COMMAND_MESSAGE, &rxMessage);
                     break;

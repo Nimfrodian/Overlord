@@ -1,13 +1,37 @@
 #include "mbcm.h"
-#include "rtdb.h"
+#include "rtdp.h"
 #include "tmra.h"
 #include "pina.h"
 #include "crcm.h"
 #include "nvsm.h"
 #include "mdll.h"
+#include <cstring>
+
+using namespace rtdb;
+
+static_assert(MBCM_MAX_RELAY_BOARDS_U32 == RTDB_MBCM_X_ACTUALRELAYSTATES_SIZE, "Relay boards of MBCM and the RTDB schema must match");
+static_assert(MBCM_MAX_RELAY_BOARDS_U32 == RTDB_MBCM_X_DESIREDRELAYSTATES_SIZE, "Relay boards of MBCM and the RTDB schema must match");
+static_assert(MBCM_MAX_RELAY_BOARDS_U32 * 8 == RTDB_CANM_S_RXRELAYINVERTREQ_SIZE, "Relay invert requests of MBCM and the RTDB schema must match");
+static_assert(MBCM_MAX_PWR_METERS_U32 == RTDB_MBCM_SDM120M_METER_COUNT, "Power meters of MBCM and the RTDB schema must match");
+static_assert(SDM120M_NUM_OF_READ == RTDB_MBCM_X_SDM120MREADINGS_0_SIZE, "SDM120M reads and the RTDB schema must match");
+
+#define MBCM_TI_US_FALLBACK_TASK_PERIOD_RELAY_U32       ((tU32) 2000)   ///< used if the period cannot be read from RTDB
+#define MBCM_TI_US_FALLBACK_TASK_PERIOD_PWRMETER_U32    ((tU32) 50000)  ///< used if the period cannot be read from RTDB
+#define MBCM_NR_RELAY_BOARDS_FOLLOWING_GPIO_U32         ((tU32) 4)      ///< relay boards 0-3 follow the GPIO inputs, the others are set by CAN only
 
 static tB mbcm_s_moduleInit_tB = false;
 static tU8 currRelayStates_aU8[MBCM_MAX_RELAY_BOARDS_U32] = {};
+
+// An unreadable or zero period would make the task spin, so fall back to a safe one
+static tU32 mbcm_ti_us_readTaskPeriod(rtdb_id_t Id, tU32 Fallback_U32)
+{
+    tU32 period_U32 = 0;
+    if ((RTDB_OK != rtdp_readChecked<uint32_t>(Id, period_U32)) || (0 == period_U32))
+    {
+        period_U32 = Fallback_U32;
+    }
+    return period_U32;
+}
 
 static const char* mbcm_x_nvsKey_aSTR[MBCM_MAX_RELAY_BOARDS_U32] =
 {
@@ -33,7 +57,7 @@ void Modbus1_task(void* param)
 {
     while (1)
     {
-        tU32 taskPeriod_U32 = rtdb_read_tU32S(RTDB_MBCM_TI_US_TASKPERIODRELAY_U32);
+        tU32 taskPeriod_U32 = mbcm_ti_us_readTaskPeriod(RTDB_MBCM_TI_US_TASKPERIODRELAY, MBCM_TI_US_FALLBACK_TASK_PERIOD_RELAY_U32);
         // check UART input buffer and parse data
         static tU8 lastSentState_U8 = 0;
         tU8 buffer[32]= {0};
@@ -47,7 +71,7 @@ void Modbus1_task(void* param)
                 if (boardIndex_U8 < MBCM_MAX_RELAY_BOARDS_U32)
                 {
                     currRelayStates_aU8[boardIndex_U8] = lastSentState_U8;
-                    rtdb_write_tU8S((tU8SEnumT)(RTDB_MBCM_X_ACTUALRELAYSTATES_AU8_0 + boardIndex_U8), lastSentState_U8);
+                    rtdp_write<uint8_t>(RTDB_MBCM_X_ACTUALRELAYSTATES, lastSentState_U8, boardIndex_U8);
                 }
                 else
                 {
@@ -61,19 +85,24 @@ void Modbus1_task(void* param)
         }
         uart_flush_input(MBCM_MB1_UART_NUM_STR);
 
+        const tB gpioStatesValid_B = (RTDB_QUALITY_GOOD == rtdp_getQuality(RTDB_DIOM_X_INPUTSTATES));
+        const tU32 gpioStates_U32 = rtdp_read<uint32_t>(RTDB_DIOM_X_INPUTSTATES);
         tU8 gpioState[4] = {};
-        gpioState[0] = (rtdb_read_tU32S(RTDB_DIOM_X_INPUTSTATES_U32) >>  0) & 0xFF;
-        gpioState[1] = (rtdb_read_tU32S(RTDB_DIOM_X_INPUTSTATES_U32) >>  8) & 0xFF;
-        gpioState[2] = (rtdb_read_tU32S(RTDB_DIOM_X_INPUTSTATES_U32) >> 16) & 0xFF;
-        gpioState[3] = (rtdb_read_tU32S(RTDB_DIOM_X_INPUTSTATES_U32) >> 24) & 0xFF;
+        gpioState[0] = (gpioStates_U32 >>  0) & 0xFF;
+        gpioState[1] = (gpioStates_U32 >>  8) & 0xFF;
+        gpioState[2] = (gpioStates_U32 >> 16) & 0xFF;
+        gpioState[3] = (gpioStates_U32 >> 24) & 0xFF;
 
         static tU8 prevInvReq_U8[MBCM_MAX_RELAY_BOARDS_U32] = {};
         tU8 currInvertReq_U8[MBCM_MAX_RELAY_BOARDS_U32] = {};
+        tU8 desiredRelayStates_aU8[MBCM_MAX_RELAY_BOARDS_U32] = {};
+        bool invertReq_aB[MBCM_MAX_RELAY_BOARDS_U32 * 8] = {};
+        rtdp_readArray<bool>(RTDB_CANM_S_RXRELAYINVERTREQ, invertReq_aB, MBCM_MAX_RELAY_BOARDS_U32 * 8);
         for (tU8 i = 0; i < MBCM_MAX_RELAY_BOARDS_U32; i++)
         {
             for (tU8 j = 0; j < 8; j++)
             {
-                currInvertReq_U8[i] |= (rtdb_read_tBS((tBSEnumT)(RTDB_CANM_S_RXRELAYINVERTREQ_AB_0 + i*8 + j))) << j;
+                currInvertReq_U8[i] |= invertReq_aB[i*8 + j] << j;
             }
             if (currInvertReq_U8[i] != prevInvReq_U8[i])
             {
@@ -81,15 +110,20 @@ void Modbus1_task(void* param)
                 prevInvReq_U8[i] = currInvertReq_U8[i];
             }
 
-            if (i < 4)
+            if (i < MBCM_NR_RELAY_BOARDS_FOLLOWING_GPIO_U32)
             {
-                rtdb_write_tU8S((tU8SEnumT)(RTDB_MBCM_X_DESIREDRELAYSTATES_AU8_0 + i), currInvertReq_U8[i] ^ gpioState[i]);
+                desiredRelayStates_aU8[i] = currInvertReq_U8[i] ^ gpioState[i];
             }
             else
             {
-                rtdb_write_tU8S((tU8SEnumT)(RTDB_MBCM_X_DESIREDRELAYSTATES_AU8_0 + i), currInvertReq_U8[i]);
+                desiredRelayStates_aU8[i] = currInvertReq_U8[i];
             }
         }
+        // the states that follow the GPIOs are only known once the GPIOs have been read
+        rtdp_writeArray<uint8_t>(RTDB_MBCM_X_DESIREDRELAYSTATES, desiredRelayStates_aU8, MBCM_MAX_RELAY_BOARDS_U32, 0,
+                                 gpioStatesValid_B ? RTDB_QUALITY_GOOD : RTDB_QUALITY_UNRELIABLE);
+        // continue with what is in RTDB, which can differ from the above if it is overridden
+        rtdp_readArray<uint8_t>(RTDB_MBCM_X_DESIREDRELAYSTATES, desiredRelayStates_aU8, MBCM_MAX_RELAY_BOARDS_U32);
 
         static tU8 prevI = 0;
         tU8 currI = 0;
@@ -98,8 +132,13 @@ void Modbus1_task(void* param)
             currI = prevI + i;
             if (currI >= MBCM_MAX_RELAY_BOARDS_U32) currI -= MBCM_MAX_RELAY_BOARDS_U32; // wrap around
 
+            if ((currI < MBCM_NR_RELAY_BOARDS_FOLLOWING_GPIO_U32) && (false == gpioStatesValid_B))
+            {
+                continue;   // do not drive relays from GPIO states that were not read yet
+            }
+
             tU8 currRelayState_U8 = currRelayStates_aU8[currI];   // get current relay state
-            tU8 desiredRelayState_U8 = rtdb_read_tU8S((tU8SEnumT)(RTDB_MBCM_X_DESIREDRELAYSTATES_AU8_0 + currI));   // get desired relay state
+            tU8 desiredRelayState_U8 = desiredRelayStates_aU8[currI];   // get desired relay state
             if (currRelayState_U8 != desiredRelayState_U8)
             {
                 tU8 MbMsgData[10];
@@ -146,18 +185,19 @@ void Modbus2_task(void* param)
                 ((uint32_t)buffer[4] << 16) |
                 ((uint32_t)buffer[5] << 8)  |
                 ((uint32_t)buffer[6] << 0);
-                float result = *((float *)&temp); // convert uint32_t value to float variable
-                rtdb_write_tF32S((tF32SEnumT)(RTDB_MBCM_X_SDM120MREADINGS_0_AF32_0 + boardIndx_U8 * 21 + varIndx_U8), result); // store the result
+                float result = 0.0f;
+                memcpy(&result, &temp, sizeof(result)); // convert uint32_t value to float variable
+                rtdp_write<float>((rtdb_id_t)(RTDB_MBCM_X_SDM120MREADINGS_0 + boardIndx_U8), result, varIndx_U8); // store the result
             }
             else
             {
-                rtdb_setSS_tF32S((tF32SEnumT)(RTDB_MBCM_X_SDM120MREADINGS_0_AF32_0 + boardIndx_U8 * 21 + varIndx_U8), SIGNAL_MISSING);
+                rtdp_setQuality((rtdb_id_t)(RTDB_MBCM_X_SDM120MREADINGS_0 + boardIndx_U8), RTDB_QUALITY_BAD);   // meter did not answer as expected
                 errh_reportError(ERRH_NOTIF, MODULE_MBCM, 0, MBCM_API_MB2_RUN_U32, MBCM_ERR_WRONG_DATA_U32);
             }
         }
         else
         {
-            rtdb_setSS_tF32S((tF32SEnumT)(RTDB_MBCM_X_SDM120MREADINGS_0_AF32_0 + boardIndx_U8 * 21 + varIndx_U8), SIGNAL_MISSING);
+            rtdp_setQuality((rtdb_id_t)(RTDB_MBCM_X_SDM120MREADINGS_0 + boardIndx_U8), RTDB_QUALITY_BAD);   // no answer from the meter
         }
 
         varIndx_U8++;
@@ -186,7 +226,7 @@ void Modbus2_task(void* param)
         // send command to read state
         uart_write_bytes(MBCM_MB2_UART_NUM_STR, (const char*) MbMsgData, 8);
 
-        vTaskDelay(pdMS_TO_TICKS(rtdb_read_tU32S(RTDB_MBCM_TI_US_TASKPERIODPWRMETER_U32) / 1000));
+        vTaskDelay(pdMS_TO_TICKS(mbcm_ti_us_readTaskPeriod(RTDB_MBCM_TI_US_TASKPERIODPWRMETER, MBCM_TI_US_FALLBACK_TASK_PERIOD_PWRMETER_U32) / 1000));
     }
     // delete task if illegal state was reached
     vTaskDelete( NULL );
@@ -222,7 +262,7 @@ void Modbus_prerunTask(void* param)
                 if (boardIndex_U8 < MBCM_MAX_RELAY_BOARDS_U32)
                 {
                     currRelayStates_aU8[boardIndex_U8] = buffer[3];
-                    rtdb_write_tU8S((tU8SEnumT)(RTDB_MBCM_X_ACTUALRELAYSTATES_AU8_0 + boardIndex_U8), currRelayStates_aU8[boardIndex_U8]);
+                    rtdp_write<uint8_t>(RTDB_MBCM_X_ACTUALRELAYSTATES, currRelayStates_aU8[boardIndex_U8], boardIndex_U8);
                 }
                 else
                 {
@@ -264,6 +304,7 @@ void Modbus_prerunTask(void* param)
 
 static void mbcm_updateDesiredRelayState(void)
 {
+    bool invertReq_aB[MBCM_MAX_RELAY_BOARDS_U32 * 8] = {};
     for (tU8 i = 0; i < MBCM_MAX_RELAY_BOARDS_U32; i++)
     {
         tU8 invertRelayState_U8 = 0;
@@ -279,9 +320,10 @@ static void mbcm_updateDesiredRelayState(void)
 
         for (tU8 j = 0; j < 8; j++)
         {
-            rtdb_write_tBS((tBSEnumT) (RTDB_CANM_S_RXRELAYINVERTREQ_AB_0 + i*8 + j), (invertRelayState_U8 >> j) & 0x01);
+            invertReq_aB[i*8 + j] = (invertRelayState_U8 >> j) & 0x01;
         }
     }
+    rtdp_writeArray<bool>(RTDB_CANM_S_RXRELAYINVERTREQ, invertReq_aB, MBCM_MAX_RELAY_BOARDS_U32 * 8);
 }
 
 void mbcm_init(tMBCM_INITDATA_STR* mbcmCfg)

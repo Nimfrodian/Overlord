@@ -34,13 +34,15 @@ NS_ :
 BS_:
 
 BU_: RoomController HomeAssistantESP
-VAL_TABLE_ DMAS_VAR_TYPE_TABLE 8 "DMAS_TES" 7 "DMAS_TBS" 6 "DMAS_TF32S" 5 "DMAS_TS32" 4 "DMAS_TS16" 3 "DMAS_TS8" 2 "DMAS_TU32" 1 "DMAS_TU16" 0 "DMAS_TU8" ;
-VAL_TABLE_ DMAS_MODE_TABLE 4 "DMAS_MODE_STOPOVERWRITE" 3 "DMAS_MODE_OVERWRITE" 2 "DMAS_MODE_WRITE" 1 "DMAS_MODE_STOP_READ" 0 "DMAS_MODE_READ_REQ" ;
+VAL_TABLE_ DMAS_VAR_ID_TABLE 35 "RTDB_MBCM_X_SDM120MREADINGS_19 [21 elements]" 34 "RTDB_MBCM_X_SDM120MREADINGS_18 [21 elements]" 33 "RTDB_MBCM_X_SDM120MREADINGS_17 [21 elements]" 32 "RTDB_MBCM_X_SDM120MREADINGS_16 [21 elements]" 31 "RTDB_MBCM_X_SDM120MREADINGS_15 [21 elements]" 30 "RTDB_MBCM_X_SDM120MREADINGS_14 [21 elements]" 29 "RTDB_MBCM_X_SDM120MREADINGS_13 [21 elements]" 28 "RTDB_MBCM_X_SDM120MREADINGS_12 [21 elements]" 27 "RTDB_MBCM_X_SDM120MREADINGS_11 [21 elements]" 26 "RTDB_MBCM_X_SDM120MREADINGS_10 [21 elements]" 25 "RTDB_MBCM_X_SDM120MREADINGS_9 [21 elements]" 24 "RTDB_MBCM_X_SDM120MREADINGS_8 [21 elements]" 23 "RTDB_MBCM_X_SDM120MREADINGS_7 [21 elements]" 22 "RTDB_MBCM_X_SDM120MREADINGS_6 [21 elements]" 21 "RTDB_MBCM_X_SDM120MREADINGS_5 [21 elements]" 20 "RTDB_MBCM_X_SDM120MREADINGS_4 [21 elements]" 19 "RTDB_MBCM_X_SDM120MREADINGS_3 [21 elements]" 18 "RTDB_MBCM_X_SDM120MREADINGS_2 [21 elements]" 17 "RTDB_MBCM_X_SDM120MREADINGS_1 [21 elements]" 16 "RTDB_MBCM_X_SDM120MREADINGS_0 [21 elements]" 15 "RTDB_MBCM_X_ACTUALRELAYSTATES [16 elements]" 14 "RTDB_MBCM_X_DESIREDRELAYSTATES [16 elements]" 13 "RTDB_MBCM_TI_US_TASKPERIODPWRMETER" 12 "RTDB_MBCM_TI_US_TASKPERIODRELAY" 11 "RTDB_DIOM_X_INPUTSTATES" 10 "RTDB_DIOM_TI_US_TASKTIME" 9 "RTDB_DIOM_TI_US_COOLDOWNPERIOD" 8 "RTDB_DIMH_S_TXDIMMERRDYFLAG [32 elements]" 7 "RTDB_DIMH_TI_MS_TXDIMMERTIME [32 elements]" 6 "RTDB_DIMH_X_TXDIMMERVAL [32 elements]" 5 "RTDB_DIMH_X_DIMMERON [32 elements]" 4 "RTDB_DIMH_X_DIMMERTRSHLD [32 elements]" 3 "RTDB_CANM_S_TXRELAYSTATES [128 elements]" 2 "RTDB_CANM_S_TXGPIOSTATES [32 elements]" 1 "RTDB_CANM_X_RXACTDIMMVAL [32 elements]" 0 "RTDB_CANM_S_RXRELAYINVERTREQ [128 elements]" ;
+VAL_TABLE_ DMAS_STATUS_TABLE 9 "DMAS_STATUS_INTERNAL_ERROR" 8 "DMAS_STATUS_STREAM_NOT_FOUND" 7 "DMAS_STATUS_STREAM_TABLE_FULL" 6 "DMAS_STATUS_UNAVAILABLE" 5 "DMAS_STATUS_CRC_ERROR" 4 "DMAS_STATUS_VALUE_OUT_OF_RANGE" 3 "DMAS_STATUS_TYPE_MISMATCH" 2 "DMAS_STATUS_INVALID_INDEX" 1 "DMAS_STATUS_INVALID_ID" 0 "DMAS_STATUS_OK" ;
+VAL_TABLE_ DMAS_QUALITY_TABLE 2 "GOOD" 1 "BAD" 0 "UNRELIABLE" ;
 VAL_TABLE_ DMAS_TIME_TABLE 5 "stream 5000ms" 4 "stream 1000ms" 3 "stream 500ms" 2 "stream 100ms" 1 "stream 50ms" 0 "stream 10ms" ;
+VAL_TABLE_ DMAS_MODE_TABLE 4 "DMAS_MODE_RELEASE_OVERRIDE" 3 "DMAS_MODE_OVERRIDE" 2 "DMAS_MODE_WRITE" 1 "DMAS_MODE_STOP_READ" 0 "DMAS_MODE_READ_REQ" ;
+VAL_TABLE_ DMAS_VAR_TYPE_TABLE 7 "DMAS_TB" 6 "DMAS_TF32" 5 "DMAS_TS32" 4 "DMAS_TS16" 3 "DMAS_TS8" 2 "DMAS_TU32" 1 "DMAS_TU16" 0 "DMAS_TU8" ;
 
 
 BO_ 3221225472 VECTOR__INDEPENDENT_SIG_MSG: 0 Vector__XXX
- SG_ DMAS_var_type : 0|8@1+ (1,0) [0|255] "" Vector__XXX
 
 BO_ 48 Lux_Measurement: 8 Vector__XXX
  SG_ Lux : 0|32@1- (1,0) [-3.4E+038|3.4E+038] "" Vector__XXX
@@ -111,64 +113,125 @@ BO_ 273 RelayFeedback_64_127: 8 Vector__XXX
  SG_ RelaySts_65 : 1|1@1+ (1,0) [0|1] "" Vector__XXX
  SG_ RelaySts_64 : 0|1@1+ (1,0) [0|1] "" Vector__XXX
 
-BO_ 24 DMAS_cmd_msg_tE: 8 Vector__XXX
- SG_ DMAS_payload_tE : 32|32@1+ (1,0) [0|4294967295] "" Vector__XXX
- SG_ DMAS_stream_time : 24|8@1+ (1,0) [0|255] "" Vector__XXX
- SG_ DMAS_var_index : 16|8@1+ (1,0) [0|255] "" Vector__XXX
- SG_ DMAS_cmd_mode : 0|8@1+ (1,0) [0|255] "" Vector__XXX
+BO_ 39 DMAS_res_msg_tB: 8 Vector__XXX
+ SG_ DMAS_value_tB : 32|1@1+ (1,0) [0|1] "" Vector__XXX
+ SG_ DMAS_var_index : 16|16@1+ (1,0) [0|65535] "" Vector__XXX
+ SG_ DMAS_var_id : 8|8@1+ (1,0) [0|255] "" Vector__XXX
+ SG_ DMAS_res_overridden : 6|1@1+ (1,0) [0|1] "" Vector__XXX
+ SG_ DMAS_res_quality : 4|2@1+ (1,0) [0|3] "" Vector__XXX
+ SG_ DMAS_res_status : 0|4@1+ (1,0) [0|15] "" Vector__XXX
+
+BO_ 38 DMAS_res_msg_tF32: 8 Vector__XXX
+ SG_ DMAS_value_tF32 : 32|32@1- (1,0) [-3.4E+038|3.4E+038] "" Vector__XXX
+ SG_ DMAS_var_index : 16|16@1+ (1,0) [0|65535] "" Vector__XXX
+ SG_ DMAS_var_id : 8|8@1+ (1,0) [0|255] "" Vector__XXX
+ SG_ DMAS_res_overridden : 6|1@1+ (1,0) [0|1] "" Vector__XXX
+ SG_ DMAS_res_quality : 4|2@1+ (1,0) [0|3] "" Vector__XXX
+ SG_ DMAS_res_status : 0|4@1+ (1,0) [0|15] "" Vector__XXX
+
+BO_ 37 DMAS_res_msg_tS32: 8 Vector__XXX
+ SG_ DMAS_value_tS32 : 32|32@1- (1,0) [-2147483648|2147483647] "" Vector__XXX
+ SG_ DMAS_var_index : 16|16@1+ (1,0) [0|65535] "" Vector__XXX
+ SG_ DMAS_var_id : 8|8@1+ (1,0) [0|255] "" Vector__XXX
+ SG_ DMAS_res_overridden : 6|1@1+ (1,0) [0|1] "" Vector__XXX
+ SG_ DMAS_res_quality : 4|2@1+ (1,0) [0|3] "" Vector__XXX
+ SG_ DMAS_res_status : 0|4@1+ (1,0) [0|15] "" Vector__XXX
+
+BO_ 36 DMAS_res_msg_tS16: 8 Vector__XXX
+ SG_ DMAS_value_tS16 : 32|16@1- (1,0) [-32768|32767] "" Vector__XXX
+ SG_ DMAS_var_index : 16|16@1+ (1,0) [0|65535] "" Vector__XXX
+ SG_ DMAS_var_id : 8|8@1+ (1,0) [0|255] "" Vector__XXX
+ SG_ DMAS_res_overridden : 6|1@1+ (1,0) [0|1] "" Vector__XXX
+ SG_ DMAS_res_quality : 4|2@1+ (1,0) [0|3] "" Vector__XXX
+ SG_ DMAS_res_status : 0|4@1+ (1,0) [0|15] "" Vector__XXX
+
+BO_ 35 DMAS_res_msg_tS8: 8 Vector__XXX
+ SG_ DMAS_value_tS8 : 32|8@1- (1,0) [-128|127] "" Vector__XXX
+ SG_ DMAS_var_index : 16|16@1+ (1,0) [0|65535] "" Vector__XXX
+ SG_ DMAS_var_id : 8|8@1+ (1,0) [0|255] "" Vector__XXX
+ SG_ DMAS_res_overridden : 6|1@1+ (1,0) [0|1] "" Vector__XXX
+ SG_ DMAS_res_quality : 4|2@1+ (1,0) [0|3] "" Vector__XXX
+ SG_ DMAS_res_status : 0|4@1+ (1,0) [0|15] "" Vector__XXX
+
+BO_ 34 DMAS_res_msg_tU32: 8 Vector__XXX
+ SG_ DMAS_value_tU32 : 32|32@1+ (1,0) [0|4294967295] "" Vector__XXX
+ SG_ DMAS_var_index : 16|16@1+ (1,0) [0|65535] "" Vector__XXX
+ SG_ DMAS_var_id : 8|8@1+ (1,0) [0|255] "" Vector__XXX
+ SG_ DMAS_res_overridden : 6|1@1+ (1,0) [0|1] "" Vector__XXX
+ SG_ DMAS_res_quality : 4|2@1+ (1,0) [0|3] "" Vector__XXX
+ SG_ DMAS_res_status : 0|4@1+ (1,0) [0|15] "" Vector__XXX
+
+BO_ 33 DMAS_res_msg_tU16: 8 Vector__XXX
+ SG_ DMAS_value_tU16 : 32|16@1+ (1,0) [0|65535] "" Vector__XXX
+ SG_ DMAS_var_index : 16|16@1+ (1,0) [0|65535] "" Vector__XXX
+ SG_ DMAS_var_id : 8|8@1+ (1,0) [0|255] "" Vector__XXX
+ SG_ DMAS_res_overridden : 6|1@1+ (1,0) [0|1] "" Vector__XXX
+ SG_ DMAS_res_quality : 4|2@1+ (1,0) [0|3] "" Vector__XXX
+ SG_ DMAS_res_status : 0|4@1+ (1,0) [0|15] "" Vector__XXX
+
+BO_ 32 DMAS_res_msg_tU8: 8 Vector__XXX
+ SG_ DMAS_value_tU8 : 32|8@1+ (1,0) [0|255] "" Vector__XXX
+ SG_ DMAS_var_index : 16|16@1+ (1,0) [0|65535] "" Vector__XXX
+ SG_ DMAS_var_id : 8|8@1+ (1,0) [0|255] "" Vector__XXX
+ SG_ DMAS_res_overridden : 6|1@1+ (1,0) [0|1] "" Vector__XXX
+ SG_ DMAS_res_quality : 4|2@1+ (1,0) [0|3] "" Vector__XXX
+ SG_ DMAS_res_status : 0|4@1+ (1,0) [0|15] "" Vector__XXX
 
 BO_ 23 DMAS_cmd_msg_tB: 8 Vector__XXX
  SG_ DMAS_payload_tB : 32|1@1+ (1,0) [0|1] "" Vector__XXX
- SG_ DMAS_stream_time : 24|8@1+ (1,0) [0|255] "" Vector__XXX
- SG_ DMAS_var_index : 16|8@1+ (1,0) [0|255] "" Vector__XXX
- SG_ DMAS_cmd_mode : 0|8@1+ (1,0) [0|255] "" Vector__XXX
+ SG_ DMAS_var_index : 16|16@1+ (1,0) [0|65535] "" Vector__XXX
+ SG_ DMAS_var_id : 8|8@1+ (1,0) [0|255] "" Vector__XXX
+ SG_ DMAS_stream_time : 3|3@1+ (1,0) [0|7] "" Vector__XXX
+ SG_ DMAS_cmd_mode : 0|3@1+ (1,0) [0|7] "" Vector__XXX
 
 BO_ 22 DMAS_cmd_msg_tF32: 8 Vector__XXX
  SG_ DMAS_payload_tF32 : 32|32@1- (1,0) [-3.4E+038|3.4E+038] "" Vector__XXX
- SG_ DMAS_stream_time : 24|8@1+ (1,0) [0|255] "" Vector__XXX
- SG_ DMAS_var_index : 16|8@1+ (1,0) [0|255] "" Vector__XXX
- SG_ DMAS_cmd_mode : 0|8@1+ (1,0) [0|255] "" Vector__XXX
+ SG_ DMAS_var_index : 16|16@1+ (1,0) [0|65535] "" Vector__XXX
+ SG_ DMAS_var_id : 8|8@1+ (1,0) [0|255] "" Vector__XXX
+ SG_ DMAS_stream_time : 3|3@1+ (1,0) [0|7] "" Vector__XXX
+ SG_ DMAS_cmd_mode : 0|3@1+ (1,0) [0|7] "" Vector__XXX
 
 BO_ 21 DMAS_cmd_msg_tS32: 8 Vector__XXX
  SG_ DMAS_payload_tS32 : 32|32@1- (1,0) [-2147483648|2147483647] "" Vector__XXX
- SG_ DMAS_stream_time : 24|8@1+ (1,0) [0|255] "" Vector__XXX
- SG_ DMAS_var_index : 16|8@1+ (1,0) [0|255] "" Vector__XXX
- SG_ DMAS_cmd_mode : 0|8@1+ (1,0) [0|255] "" Vector__XXX
+ SG_ DMAS_var_index : 16|16@1+ (1,0) [0|65535] "" Vector__XXX
+ SG_ DMAS_var_id : 8|8@1+ (1,0) [0|255] "" Vector__XXX
+ SG_ DMAS_stream_time : 3|3@1+ (1,0) [0|7] "" Vector__XXX
+ SG_ DMAS_cmd_mode : 0|3@1+ (1,0) [0|7] "" Vector__XXX
 
 BO_ 20 DMAS_cmd_msg_tS16: 8 Vector__XXX
  SG_ DMAS_payload_tS16 : 32|16@1- (1,0) [-32768|32767] "" Vector__XXX
- SG_ DMAS_stream_time : 24|8@1+ (1,0) [0|255] "" Vector__XXX
- SG_ DMAS_var_index : 16|8@1+ (1,0) [0|255] "" Vector__XXX
- SG_ DMAS_cmd_mode : 0|8@1+ (1,0) [0|255] "" Vector__XXX
+ SG_ DMAS_var_index : 16|16@1+ (1,0) [0|65535] "" Vector__XXX
+ SG_ DMAS_var_id : 8|8@1+ (1,0) [0|255] "" Vector__XXX
+ SG_ DMAS_stream_time : 3|3@1+ (1,0) [0|7] "" Vector__XXX
+ SG_ DMAS_cmd_mode : 0|3@1+ (1,0) [0|7] "" Vector__XXX
 
 BO_ 19 DMAS_cmd_msg_tS8: 8 Vector__XXX
  SG_ DMAS_payload_tS8 : 32|8@1- (1,0) [-128|127] "" Vector__XXX
- SG_ DMAS_stream_time : 24|8@1+ (1,0) [0|255] "" Vector__XXX
- SG_ DMAS_var_index : 16|8@1+ (1,0) [0|255] "" Vector__XXX
- SG_ DMAS_cmd_mode : 0|8@1+ (1,0) [0|255] "" Vector__XXX
+ SG_ DMAS_var_index : 16|16@1+ (1,0) [0|65535] "" Vector__XXX
+ SG_ DMAS_var_id : 8|8@1+ (1,0) [0|255] "" Vector__XXX
+ SG_ DMAS_stream_time : 3|3@1+ (1,0) [0|7] "" Vector__XXX
+ SG_ DMAS_cmd_mode : 0|3@1+ (1,0) [0|7] "" Vector__XXX
 
 BO_ 18 DMAS_cmd_msg_tU32: 8 Vector__XXX
  SG_ DMAS_payload_tU32 : 32|32@1+ (1,0) [0|4294967295] "" Vector__XXX
- SG_ DMAS_stream_time : 24|8@1+ (1,0) [0|255] "" Vector__XXX
- SG_ DMAS_var_index : 16|8@1+ (1,0) [0|255] "" Vector__XXX
- SG_ DMAS_cmd_mode : 0|8@1+ (1,0) [0|255] "" Vector__XXX
+ SG_ DMAS_var_index : 16|16@1+ (1,0) [0|65535] "" Vector__XXX
+ SG_ DMAS_var_id : 8|8@1+ (1,0) [0|255] "" Vector__XXX
+ SG_ DMAS_stream_time : 3|3@1+ (1,0) [0|7] "" Vector__XXX
+ SG_ DMAS_cmd_mode : 0|3@1+ (1,0) [0|7] "" Vector__XXX
 
 BO_ 17 DMAS_cmd_msg_tU16: 8 Vector__XXX
  SG_ DMAS_payload_tU16 : 32|16@1+ (1,0) [0|65535] "" Vector__XXX
- SG_ DMAS_stream_time : 24|8@1+ (1,0) [0|255] "" Vector__XXX
- SG_ DMAS_var_index : 16|8@1+ (1,0) [0|255] "" Vector__XXX
- SG_ DMAS_cmd_mode : 0|8@1+ (1,0) [0|255] "" Vector__XXX
-
-BO_ 32 DMAS_res_msg: 8 Vector__XXX
- SG_ DMAS_var_type : 8|8@1+ (1,0) [0|255] "" Vector__XXX
- SG_ DMAS_var_index : 16|8@1+ (1,0) [0|255] "" Vector__XXX
- SG_ DMAS_stream_time : 24|8@1+ (1,0) [0|255] "" Vector__XXX
+ SG_ DMAS_var_index : 16|16@1+ (1,0) [0|65535] "" Vector__XXX
+ SG_ DMAS_var_id : 8|8@1+ (1,0) [0|255] "" Vector__XXX
+ SG_ DMAS_stream_time : 3|3@1+ (1,0) [0|7] "" Vector__XXX
+ SG_ DMAS_cmd_mode : 0|3@1+ (1,0) [0|7] "" Vector__XXX
 
 BO_ 16 DMAS_cmd_msg_tU8: 8 Vector__XXX
  SG_ DMAS_payload_tU8 : 32|8@1+ (1,0) [0|255] "" Vector__XXX
- SG_ DMAS_stream_time : 24|8@1+ (1,0) [0|255] "" Vector__XXX
- SG_ DMAS_var_index : 16|8@1+ (1,0) [0|255] "" Vector__XXX
- SG_ DMAS_cmd_mode : 0|8@1+ (1,0) [0|255] "" Vector__XXX
+ SG_ DMAS_var_index : 16|16@1+ (1,0) [0|65535] "" Vector__XXX
+ SG_ DMAS_var_id : 8|8@1+ (1,0) [0|255] "" Vector__XXX
+ SG_ DMAS_stream_time : 3|3@1+ (1,0) [0|7] "" Vector__XXX
+ SG_ DMAS_cmd_mode : 0|3@1+ (1,0) [0|7] "" Vector__XXX
 
 BO_ 83 Dimmer_errh_msg3: 8 Vector__XXX
  SG_ errh_errLvl : 0|8@1+ (1,0) [0|255] "" Vector__XXX
@@ -1331,16 +1394,70 @@ BO_ 710 RC_SDM120M_20_0: 8 RoomController
 
 
 CM_ BO_ 3221225472 "This is a message for not used signals, created by Vector CANdb++ DBC OLE DB Provider.";
-CM_ BO_ 24 "Direct Memory Access Server command message";
-CM_ BO_ 23 "Direct Memory Access Server command message";
-CM_ BO_ 22 "Direct Memory Access Server command message";
-CM_ BO_ 21 "Direct Memory Access Server command message";
-CM_ BO_ 20 "Direct Memory Access Server command message";
-CM_ BO_ 19 "Direct Memory Access Server command message";
-CM_ BO_ 18 "Direct Memory Access Server command message";
-CM_ BO_ 17 "Direct Memory Access Server command message";
-CM_ BO_ 32 "Direct Memory Access Server response message";
-CM_ BO_ 16 "Direct Memory Access Server command message";
+CM_ BO_ 16 "Direct Memory Access Server command message for tU8 values";
+CM_ SG_ 16 DMAS_var_id "Variable ID as defined in rtdb_vars.h";
+CM_ SG_ 16 DMAS_var_index "Element index of the variable, 0 for variables that are not arrays";
+CM_ SG_ 16 DMAS_stream_time "Streaming interval, used by DMAS_MODE_READ_REQ";
+CM_ BO_ 32 "Direct Memory Access Server response message for tU8 values";
+CM_ SG_ 32 DMAS_var_id "Variable ID as defined in rtdb_vars.h";
+CM_ SG_ 32 DMAS_var_index "Element index of the variable, 0 for variables that are not arrays";
+CM_ SG_ 32 DMAS_res_status "Result of the command, streamed values have status OK";
+CM_ BO_ 17 "Direct Memory Access Server command message for tU16 values";
+CM_ SG_ 17 DMAS_var_id "Variable ID as defined in rtdb_vars.h";
+CM_ SG_ 17 DMAS_var_index "Element index of the variable, 0 for variables that are not arrays";
+CM_ SG_ 17 DMAS_stream_time "Streaming interval, used by DMAS_MODE_READ_REQ";
+CM_ BO_ 33 "Direct Memory Access Server response message for tU16 values";
+CM_ SG_ 33 DMAS_var_id "Variable ID as defined in rtdb_vars.h";
+CM_ SG_ 33 DMAS_var_index "Element index of the variable, 0 for variables that are not arrays";
+CM_ SG_ 33 DMAS_res_status "Result of the command, streamed values have status OK";
+CM_ BO_ 18 "Direct Memory Access Server command message for tU32 values";
+CM_ SG_ 18 DMAS_var_id "Variable ID as defined in rtdb_vars.h";
+CM_ SG_ 18 DMAS_var_index "Element index of the variable, 0 for variables that are not arrays";
+CM_ SG_ 18 DMAS_stream_time "Streaming interval, used by DMAS_MODE_READ_REQ";
+CM_ BO_ 34 "Direct Memory Access Server response message for tU32 values";
+CM_ SG_ 34 DMAS_var_id "Variable ID as defined in rtdb_vars.h";
+CM_ SG_ 34 DMAS_var_index "Element index of the variable, 0 for variables that are not arrays";
+CM_ SG_ 34 DMAS_res_status "Result of the command, streamed values have status OK";
+CM_ BO_ 19 "Direct Memory Access Server command message for tS8 values";
+CM_ SG_ 19 DMAS_var_id "Variable ID as defined in rtdb_vars.h";
+CM_ SG_ 19 DMAS_var_index "Element index of the variable, 0 for variables that are not arrays";
+CM_ SG_ 19 DMAS_stream_time "Streaming interval, used by DMAS_MODE_READ_REQ";
+CM_ BO_ 35 "Direct Memory Access Server response message for tS8 values";
+CM_ SG_ 35 DMAS_var_id "Variable ID as defined in rtdb_vars.h";
+CM_ SG_ 35 DMAS_var_index "Element index of the variable, 0 for variables that are not arrays";
+CM_ SG_ 35 DMAS_res_status "Result of the command, streamed values have status OK";
+CM_ BO_ 20 "Direct Memory Access Server command message for tS16 values";
+CM_ SG_ 20 DMAS_var_id "Variable ID as defined in rtdb_vars.h";
+CM_ SG_ 20 DMAS_var_index "Element index of the variable, 0 for variables that are not arrays";
+CM_ SG_ 20 DMAS_stream_time "Streaming interval, used by DMAS_MODE_READ_REQ";
+CM_ BO_ 36 "Direct Memory Access Server response message for tS16 values";
+CM_ SG_ 36 DMAS_var_id "Variable ID as defined in rtdb_vars.h";
+CM_ SG_ 36 DMAS_var_index "Element index of the variable, 0 for variables that are not arrays";
+CM_ SG_ 36 DMAS_res_status "Result of the command, streamed values have status OK";
+CM_ BO_ 21 "Direct Memory Access Server command message for tS32 values";
+CM_ SG_ 21 DMAS_var_id "Variable ID as defined in rtdb_vars.h";
+CM_ SG_ 21 DMAS_var_index "Element index of the variable, 0 for variables that are not arrays";
+CM_ SG_ 21 DMAS_stream_time "Streaming interval, used by DMAS_MODE_READ_REQ";
+CM_ BO_ 37 "Direct Memory Access Server response message for tS32 values";
+CM_ SG_ 37 DMAS_var_id "Variable ID as defined in rtdb_vars.h";
+CM_ SG_ 37 DMAS_var_index "Element index of the variable, 0 for variables that are not arrays";
+CM_ SG_ 37 DMAS_res_status "Result of the command, streamed values have status OK";
+CM_ BO_ 22 "Direct Memory Access Server command message for tF32 values";
+CM_ SG_ 22 DMAS_var_id "Variable ID as defined in rtdb_vars.h";
+CM_ SG_ 22 DMAS_var_index "Element index of the variable, 0 for variables that are not arrays";
+CM_ SG_ 22 DMAS_stream_time "Streaming interval, used by DMAS_MODE_READ_REQ";
+CM_ BO_ 38 "Direct Memory Access Server response message for tF32 values";
+CM_ SG_ 38 DMAS_var_id "Variable ID as defined in rtdb_vars.h";
+CM_ SG_ 38 DMAS_var_index "Element index of the variable, 0 for variables that are not arrays";
+CM_ SG_ 38 DMAS_res_status "Result of the command, streamed values have status OK";
+CM_ BO_ 23 "Direct Memory Access Server command message for tB values";
+CM_ SG_ 23 DMAS_var_id "Variable ID as defined in rtdb_vars.h";
+CM_ SG_ 23 DMAS_var_index "Element index of the variable, 0 for variables that are not arrays";
+CM_ SG_ 23 DMAS_stream_time "Streaming interval, used by DMAS_MODE_READ_REQ";
+CM_ BO_ 39 "Direct Memory Access Server response message for tB values";
+CM_ SG_ 39 DMAS_var_id "Variable ID as defined in rtdb_vars.h";
+CM_ SG_ 39 DMAS_var_index "Element index of the variable, 0 for variables that are not arrays";
+CM_ SG_ 39 DMAS_res_status "Result of the command, streamed values have status OK";
 BA_DEF_  "MultiplexExtEnabled" ENUM  "No","Yes";
 BA_DEF_ BO_  "CANFD_BRS" ENUM  "0","1";
 BA_DEF_  "DBName" STRING ;
@@ -1365,29 +1482,57 @@ BA_DEF_DEF_  "CANoeStartDelay" 0;
 BA_DEF_DEF_  "VFrameFormat" "StandardCAN";
 BA_ "BusType" "CAN FD";
 BA_ "DBName" "CAN_database";
-VAL_ 3221225472 DMAS_var_type 8 "DMAS_TES" 7 "DMAS_TBS" 6 "DMAS_TF32S" 5 "DMAS_TS32" 4 "DMAS_TS16" 3 "DMAS_TS8" 2 "DMAS_TU32" 1 "DMAS_TU16" 0 "DMAS_TU8" ;
-VAL_ 24 DMAS_stream_time 5 "stream 5000ms" 4 "stream 1000ms" 3 "stream 500ms" 2 "stream 100ms" 1 "stream 50ms" 0 "stream 10ms" ;
-VAL_ 24 DMAS_cmd_mode 4 "DMAS_MODE_STOPOVERWRITE" 3 "DMAS_MODE_OVERWRITE" 2 "DMAS_MODE_WRITE" 1 "DMAS_MODE_STOP_READ" 0 "DMAS_MODE_READ_REQ" ;
-VAL_ 23 DMAS_stream_time 5 "stream 5000ms" 4 "stream 1000ms" 3 "stream 500ms" 2 "stream 100ms" 1 "stream 50ms" 0 "stream 10ms" ;
-VAL_ 23 DMAS_cmd_mode 4 "DMAS_MODE_STOPOVERWRITE" 3 "DMAS_MODE_OVERWRITE" 2 "DMAS_MODE_WRITE" 1 "DMAS_MODE_STOP_READ" 0 "DMAS_MODE_READ_REQ" ;
-VAL_ 22 DMAS_stream_time 5 "stream 5000ms" 4 "stream 1000ms" 3 "stream 500ms" 2 "stream 100ms" 1 "stream 50ms" 0 "stream 10ms" ;
-VAL_ 22 DMAS_cmd_mode 4 "DMAS_MODE_STOPOVERWRITE" 3 "DMAS_MODE_OVERWRITE" 2 "DMAS_MODE_WRITE" 1 "DMAS_MODE_STOP_READ" 0 "DMAS_MODE_READ_REQ" ;
-VAL_ 21 DMAS_stream_time 5 "stream 5000ms" 4 "stream 1000ms" 3 "stream 500ms" 2 "stream 100ms" 1 "stream 50ms" 0 "stream 10ms" ;
-VAL_ 21 DMAS_cmd_mode 4 "DMAS_MODE_STOPOVERWRITE" 3 "DMAS_MODE_OVERWRITE" 2 "DMAS_MODE_WRITE" 1 "DMAS_MODE_STOP_READ" 0 "DMAS_MODE_READ_REQ" ;
-VAL_ 20 DMAS_stream_time 5 "stream 5000ms" 4 "stream 1000ms" 3 "stream 500ms" 2 "stream 100ms" 1 "stream 50ms" 0 "stream 10ms" ;
-VAL_ 20 DMAS_cmd_mode 4 "DMAS_MODE_STOPOVERWRITE" 3 "DMAS_MODE_OVERWRITE" 2 "DMAS_MODE_WRITE" 1 "DMAS_MODE_STOP_READ" 0 "DMAS_MODE_READ_REQ" ;
-VAL_ 19 DMAS_stream_time 5 "stream 5000ms" 4 "stream 1000ms" 3 "stream 500ms" 2 "stream 100ms" 1 "stream 50ms" 0 "stream 10ms" ;
-VAL_ 19 DMAS_cmd_mode 4 "DMAS_MODE_STOPOVERWRITE" 3 "DMAS_MODE_OVERWRITE" 2 "DMAS_MODE_WRITE" 1 "DMAS_MODE_STOP_READ" 0 "DMAS_MODE_READ_REQ" ;
-VAL_ 18 DMAS_stream_time 5 "stream 5000ms" 4 "stream 1000ms" 3 "stream 500ms" 2 "stream 100ms" 1 "stream 50ms" 0 "stream 10ms" ;
-VAL_ 18 DMAS_cmd_mode 4 "DMAS_MODE_STOPOVERWRITE" 3 "DMAS_MODE_OVERWRITE" 2 "DMAS_MODE_WRITE" 1 "DMAS_MODE_STOP_READ" 0 "DMAS_MODE_READ_REQ" ;
-VAL_ 17 DMAS_stream_time 5 "stream 5000ms" 4 "stream 1000ms" 3 "stream 500ms" 2 "stream 100ms" 1 "stream 50ms" 0 "stream 10ms" ;
-VAL_ 17 DMAS_cmd_mode 4 "DMAS_MODE_STOPOVERWRITE" 3 "DMAS_MODE_OVERWRITE" 2 "DMAS_MODE_WRITE" 1 "DMAS_MODE_STOP_READ" 0 "DMAS_MODE_READ_REQ" ;
-VAL_ 32 DMAS_var_type 8 "DMAS_TES" 7 "DMAS_TBS" 6 "DMAS_TF32S" 5 "DMAS_TS32" 4 "DMAS_TS16" 3 "DMAS_TS8" 2 "DMAS_TU32" 1 "DMAS_TU16" 0 "DMAS_TU8" ;
-VAL_ 32 DMAS_stream_time 5 "stream 5000ms" 4 "stream 1000ms" 3 "stream 500ms" 2 "stream 100ms" 1 "stream 50ms" 0 "stream 10ms" ;
+VAL_ 16 DMAS_var_id 35 "RTDB_MBCM_X_SDM120MREADINGS_19 [21 elements]" 34 "RTDB_MBCM_X_SDM120MREADINGS_18 [21 elements]" 33 "RTDB_MBCM_X_SDM120MREADINGS_17 [21 elements]" 32 "RTDB_MBCM_X_SDM120MREADINGS_16 [21 elements]" 31 "RTDB_MBCM_X_SDM120MREADINGS_15 [21 elements]" 30 "RTDB_MBCM_X_SDM120MREADINGS_14 [21 elements]" 29 "RTDB_MBCM_X_SDM120MREADINGS_13 [21 elements]" 28 "RTDB_MBCM_X_SDM120MREADINGS_12 [21 elements]" 27 "RTDB_MBCM_X_SDM120MREADINGS_11 [21 elements]" 26 "RTDB_MBCM_X_SDM120MREADINGS_10 [21 elements]" 25 "RTDB_MBCM_X_SDM120MREADINGS_9 [21 elements]" 24 "RTDB_MBCM_X_SDM120MREADINGS_8 [21 elements]" 23 "RTDB_MBCM_X_SDM120MREADINGS_7 [21 elements]" 22 "RTDB_MBCM_X_SDM120MREADINGS_6 [21 elements]" 21 "RTDB_MBCM_X_SDM120MREADINGS_5 [21 elements]" 20 "RTDB_MBCM_X_SDM120MREADINGS_4 [21 elements]" 19 "RTDB_MBCM_X_SDM120MREADINGS_3 [21 elements]" 18 "RTDB_MBCM_X_SDM120MREADINGS_2 [21 elements]" 17 "RTDB_MBCM_X_SDM120MREADINGS_1 [21 elements]" 16 "RTDB_MBCM_X_SDM120MREADINGS_0 [21 elements]" 15 "RTDB_MBCM_X_ACTUALRELAYSTATES [16 elements]" 14 "RTDB_MBCM_X_DESIREDRELAYSTATES [16 elements]" 13 "RTDB_MBCM_TI_US_TASKPERIODPWRMETER" 12 "RTDB_MBCM_TI_US_TASKPERIODRELAY" 11 "RTDB_DIOM_X_INPUTSTATES" 10 "RTDB_DIOM_TI_US_TASKTIME" 9 "RTDB_DIOM_TI_US_COOLDOWNPERIOD" 8 "RTDB_DIMH_S_TXDIMMERRDYFLAG [32 elements]" 7 "RTDB_DIMH_TI_MS_TXDIMMERTIME [32 elements]" 6 "RTDB_DIMH_X_TXDIMMERVAL [32 elements]" 5 "RTDB_DIMH_X_DIMMERON [32 elements]" 4 "RTDB_DIMH_X_DIMMERTRSHLD [32 elements]" 3 "RTDB_CANM_S_TXRELAYSTATES [128 elements]" 2 "RTDB_CANM_S_TXGPIOSTATES [32 elements]" 1 "RTDB_CANM_X_RXACTDIMMVAL [32 elements]" 0 "RTDB_CANM_S_RXRELAYINVERTREQ [128 elements]" ;
 VAL_ 16 DMAS_stream_time 5 "stream 5000ms" 4 "stream 1000ms" 3 "stream 500ms" 2 "stream 100ms" 1 "stream 50ms" 0 "stream 10ms" ;
-VAL_ 16 DMAS_cmd_mode 4 "DMAS_MODE_STOPOVERWRITE" 3 "DMAS_MODE_OVERWRITE" 2 "DMAS_MODE_WRITE" 1 "DMAS_MODE_STOP_READ" 0 "DMAS_MODE_READ_REQ" ;
+VAL_ 16 DMAS_cmd_mode 4 "DMAS_MODE_RELEASE_OVERRIDE" 3 "DMAS_MODE_OVERRIDE" 2 "DMAS_MODE_WRITE" 1 "DMAS_MODE_STOP_READ" 0 "DMAS_MODE_READ_REQ" ;
+VAL_ 32 DMAS_var_id 35 "RTDB_MBCM_X_SDM120MREADINGS_19 [21 elements]" 34 "RTDB_MBCM_X_SDM120MREADINGS_18 [21 elements]" 33 "RTDB_MBCM_X_SDM120MREADINGS_17 [21 elements]" 32 "RTDB_MBCM_X_SDM120MREADINGS_16 [21 elements]" 31 "RTDB_MBCM_X_SDM120MREADINGS_15 [21 elements]" 30 "RTDB_MBCM_X_SDM120MREADINGS_14 [21 elements]" 29 "RTDB_MBCM_X_SDM120MREADINGS_13 [21 elements]" 28 "RTDB_MBCM_X_SDM120MREADINGS_12 [21 elements]" 27 "RTDB_MBCM_X_SDM120MREADINGS_11 [21 elements]" 26 "RTDB_MBCM_X_SDM120MREADINGS_10 [21 elements]" 25 "RTDB_MBCM_X_SDM120MREADINGS_9 [21 elements]" 24 "RTDB_MBCM_X_SDM120MREADINGS_8 [21 elements]" 23 "RTDB_MBCM_X_SDM120MREADINGS_7 [21 elements]" 22 "RTDB_MBCM_X_SDM120MREADINGS_6 [21 elements]" 21 "RTDB_MBCM_X_SDM120MREADINGS_5 [21 elements]" 20 "RTDB_MBCM_X_SDM120MREADINGS_4 [21 elements]" 19 "RTDB_MBCM_X_SDM120MREADINGS_3 [21 elements]" 18 "RTDB_MBCM_X_SDM120MREADINGS_2 [21 elements]" 17 "RTDB_MBCM_X_SDM120MREADINGS_1 [21 elements]" 16 "RTDB_MBCM_X_SDM120MREADINGS_0 [21 elements]" 15 "RTDB_MBCM_X_ACTUALRELAYSTATES [16 elements]" 14 "RTDB_MBCM_X_DESIREDRELAYSTATES [16 elements]" 13 "RTDB_MBCM_TI_US_TASKPERIODPWRMETER" 12 "RTDB_MBCM_TI_US_TASKPERIODRELAY" 11 "RTDB_DIOM_X_INPUTSTATES" 10 "RTDB_DIOM_TI_US_TASKTIME" 9 "RTDB_DIOM_TI_US_COOLDOWNPERIOD" 8 "RTDB_DIMH_S_TXDIMMERRDYFLAG [32 elements]" 7 "RTDB_DIMH_TI_MS_TXDIMMERTIME [32 elements]" 6 "RTDB_DIMH_X_TXDIMMERVAL [32 elements]" 5 "RTDB_DIMH_X_DIMMERON [32 elements]" 4 "RTDB_DIMH_X_DIMMERTRSHLD [32 elements]" 3 "RTDB_CANM_S_TXRELAYSTATES [128 elements]" 2 "RTDB_CANM_S_TXGPIOSTATES [32 elements]" 1 "RTDB_CANM_X_RXACTDIMMVAL [32 elements]" 0 "RTDB_CANM_S_RXRELAYINVERTREQ [128 elements]" ;
+VAL_ 32 DMAS_res_status 9 "DMAS_STATUS_INTERNAL_ERROR" 8 "DMAS_STATUS_STREAM_NOT_FOUND" 7 "DMAS_STATUS_STREAM_TABLE_FULL" 6 "DMAS_STATUS_UNAVAILABLE" 5 "DMAS_STATUS_CRC_ERROR" 4 "DMAS_STATUS_VALUE_OUT_OF_RANGE" 3 "DMAS_STATUS_TYPE_MISMATCH" 2 "DMAS_STATUS_INVALID_INDEX" 1 "DMAS_STATUS_INVALID_ID" 0 "DMAS_STATUS_OK" ;
+VAL_ 32 DMAS_res_quality 2 "GOOD" 1 "BAD" 0 "UNRELIABLE" ;
+VAL_ 17 DMAS_var_id 35 "RTDB_MBCM_X_SDM120MREADINGS_19 [21 elements]" 34 "RTDB_MBCM_X_SDM120MREADINGS_18 [21 elements]" 33 "RTDB_MBCM_X_SDM120MREADINGS_17 [21 elements]" 32 "RTDB_MBCM_X_SDM120MREADINGS_16 [21 elements]" 31 "RTDB_MBCM_X_SDM120MREADINGS_15 [21 elements]" 30 "RTDB_MBCM_X_SDM120MREADINGS_14 [21 elements]" 29 "RTDB_MBCM_X_SDM120MREADINGS_13 [21 elements]" 28 "RTDB_MBCM_X_SDM120MREADINGS_12 [21 elements]" 27 "RTDB_MBCM_X_SDM120MREADINGS_11 [21 elements]" 26 "RTDB_MBCM_X_SDM120MREADINGS_10 [21 elements]" 25 "RTDB_MBCM_X_SDM120MREADINGS_9 [21 elements]" 24 "RTDB_MBCM_X_SDM120MREADINGS_8 [21 elements]" 23 "RTDB_MBCM_X_SDM120MREADINGS_7 [21 elements]" 22 "RTDB_MBCM_X_SDM120MREADINGS_6 [21 elements]" 21 "RTDB_MBCM_X_SDM120MREADINGS_5 [21 elements]" 20 "RTDB_MBCM_X_SDM120MREADINGS_4 [21 elements]" 19 "RTDB_MBCM_X_SDM120MREADINGS_3 [21 elements]" 18 "RTDB_MBCM_X_SDM120MREADINGS_2 [21 elements]" 17 "RTDB_MBCM_X_SDM120MREADINGS_1 [21 elements]" 16 "RTDB_MBCM_X_SDM120MREADINGS_0 [21 elements]" 15 "RTDB_MBCM_X_ACTUALRELAYSTATES [16 elements]" 14 "RTDB_MBCM_X_DESIREDRELAYSTATES [16 elements]" 13 "RTDB_MBCM_TI_US_TASKPERIODPWRMETER" 12 "RTDB_MBCM_TI_US_TASKPERIODRELAY" 11 "RTDB_DIOM_X_INPUTSTATES" 10 "RTDB_DIOM_TI_US_TASKTIME" 9 "RTDB_DIOM_TI_US_COOLDOWNPERIOD" 8 "RTDB_DIMH_S_TXDIMMERRDYFLAG [32 elements]" 7 "RTDB_DIMH_TI_MS_TXDIMMERTIME [32 elements]" 6 "RTDB_DIMH_X_TXDIMMERVAL [32 elements]" 5 "RTDB_DIMH_X_DIMMERON [32 elements]" 4 "RTDB_DIMH_X_DIMMERTRSHLD [32 elements]" 3 "RTDB_CANM_S_TXRELAYSTATES [128 elements]" 2 "RTDB_CANM_S_TXGPIOSTATES [32 elements]" 1 "RTDB_CANM_X_RXACTDIMMVAL [32 elements]" 0 "RTDB_CANM_S_RXRELAYINVERTREQ [128 elements]" ;
+VAL_ 17 DMAS_stream_time 5 "stream 5000ms" 4 "stream 1000ms" 3 "stream 500ms" 2 "stream 100ms" 1 "stream 50ms" 0 "stream 10ms" ;
+VAL_ 17 DMAS_cmd_mode 4 "DMAS_MODE_RELEASE_OVERRIDE" 3 "DMAS_MODE_OVERRIDE" 2 "DMAS_MODE_WRITE" 1 "DMAS_MODE_STOP_READ" 0 "DMAS_MODE_READ_REQ" ;
+VAL_ 33 DMAS_var_id 35 "RTDB_MBCM_X_SDM120MREADINGS_19 [21 elements]" 34 "RTDB_MBCM_X_SDM120MREADINGS_18 [21 elements]" 33 "RTDB_MBCM_X_SDM120MREADINGS_17 [21 elements]" 32 "RTDB_MBCM_X_SDM120MREADINGS_16 [21 elements]" 31 "RTDB_MBCM_X_SDM120MREADINGS_15 [21 elements]" 30 "RTDB_MBCM_X_SDM120MREADINGS_14 [21 elements]" 29 "RTDB_MBCM_X_SDM120MREADINGS_13 [21 elements]" 28 "RTDB_MBCM_X_SDM120MREADINGS_12 [21 elements]" 27 "RTDB_MBCM_X_SDM120MREADINGS_11 [21 elements]" 26 "RTDB_MBCM_X_SDM120MREADINGS_10 [21 elements]" 25 "RTDB_MBCM_X_SDM120MREADINGS_9 [21 elements]" 24 "RTDB_MBCM_X_SDM120MREADINGS_8 [21 elements]" 23 "RTDB_MBCM_X_SDM120MREADINGS_7 [21 elements]" 22 "RTDB_MBCM_X_SDM120MREADINGS_6 [21 elements]" 21 "RTDB_MBCM_X_SDM120MREADINGS_5 [21 elements]" 20 "RTDB_MBCM_X_SDM120MREADINGS_4 [21 elements]" 19 "RTDB_MBCM_X_SDM120MREADINGS_3 [21 elements]" 18 "RTDB_MBCM_X_SDM120MREADINGS_2 [21 elements]" 17 "RTDB_MBCM_X_SDM120MREADINGS_1 [21 elements]" 16 "RTDB_MBCM_X_SDM120MREADINGS_0 [21 elements]" 15 "RTDB_MBCM_X_ACTUALRELAYSTATES [16 elements]" 14 "RTDB_MBCM_X_DESIREDRELAYSTATES [16 elements]" 13 "RTDB_MBCM_TI_US_TASKPERIODPWRMETER" 12 "RTDB_MBCM_TI_US_TASKPERIODRELAY" 11 "RTDB_DIOM_X_INPUTSTATES" 10 "RTDB_DIOM_TI_US_TASKTIME" 9 "RTDB_DIOM_TI_US_COOLDOWNPERIOD" 8 "RTDB_DIMH_S_TXDIMMERRDYFLAG [32 elements]" 7 "RTDB_DIMH_TI_MS_TXDIMMERTIME [32 elements]" 6 "RTDB_DIMH_X_TXDIMMERVAL [32 elements]" 5 "RTDB_DIMH_X_DIMMERON [32 elements]" 4 "RTDB_DIMH_X_DIMMERTRSHLD [32 elements]" 3 "RTDB_CANM_S_TXRELAYSTATES [128 elements]" 2 "RTDB_CANM_S_TXGPIOSTATES [32 elements]" 1 "RTDB_CANM_X_RXACTDIMMVAL [32 elements]" 0 "RTDB_CANM_S_RXRELAYINVERTREQ [128 elements]" ;
+VAL_ 33 DMAS_res_status 9 "DMAS_STATUS_INTERNAL_ERROR" 8 "DMAS_STATUS_STREAM_NOT_FOUND" 7 "DMAS_STATUS_STREAM_TABLE_FULL" 6 "DMAS_STATUS_UNAVAILABLE" 5 "DMAS_STATUS_CRC_ERROR" 4 "DMAS_STATUS_VALUE_OUT_OF_RANGE" 3 "DMAS_STATUS_TYPE_MISMATCH" 2 "DMAS_STATUS_INVALID_INDEX" 1 "DMAS_STATUS_INVALID_ID" 0 "DMAS_STATUS_OK" ;
+VAL_ 33 DMAS_res_quality 2 "GOOD" 1 "BAD" 0 "UNRELIABLE" ;
+VAL_ 18 DMAS_var_id 35 "RTDB_MBCM_X_SDM120MREADINGS_19 [21 elements]" 34 "RTDB_MBCM_X_SDM120MREADINGS_18 [21 elements]" 33 "RTDB_MBCM_X_SDM120MREADINGS_17 [21 elements]" 32 "RTDB_MBCM_X_SDM120MREADINGS_16 [21 elements]" 31 "RTDB_MBCM_X_SDM120MREADINGS_15 [21 elements]" 30 "RTDB_MBCM_X_SDM120MREADINGS_14 [21 elements]" 29 "RTDB_MBCM_X_SDM120MREADINGS_13 [21 elements]" 28 "RTDB_MBCM_X_SDM120MREADINGS_12 [21 elements]" 27 "RTDB_MBCM_X_SDM120MREADINGS_11 [21 elements]" 26 "RTDB_MBCM_X_SDM120MREADINGS_10 [21 elements]" 25 "RTDB_MBCM_X_SDM120MREADINGS_9 [21 elements]" 24 "RTDB_MBCM_X_SDM120MREADINGS_8 [21 elements]" 23 "RTDB_MBCM_X_SDM120MREADINGS_7 [21 elements]" 22 "RTDB_MBCM_X_SDM120MREADINGS_6 [21 elements]" 21 "RTDB_MBCM_X_SDM120MREADINGS_5 [21 elements]" 20 "RTDB_MBCM_X_SDM120MREADINGS_4 [21 elements]" 19 "RTDB_MBCM_X_SDM120MREADINGS_3 [21 elements]" 18 "RTDB_MBCM_X_SDM120MREADINGS_2 [21 elements]" 17 "RTDB_MBCM_X_SDM120MREADINGS_1 [21 elements]" 16 "RTDB_MBCM_X_SDM120MREADINGS_0 [21 elements]" 15 "RTDB_MBCM_X_ACTUALRELAYSTATES [16 elements]" 14 "RTDB_MBCM_X_DESIREDRELAYSTATES [16 elements]" 13 "RTDB_MBCM_TI_US_TASKPERIODPWRMETER" 12 "RTDB_MBCM_TI_US_TASKPERIODRELAY" 11 "RTDB_DIOM_X_INPUTSTATES" 10 "RTDB_DIOM_TI_US_TASKTIME" 9 "RTDB_DIOM_TI_US_COOLDOWNPERIOD" 8 "RTDB_DIMH_S_TXDIMMERRDYFLAG [32 elements]" 7 "RTDB_DIMH_TI_MS_TXDIMMERTIME [32 elements]" 6 "RTDB_DIMH_X_TXDIMMERVAL [32 elements]" 5 "RTDB_DIMH_X_DIMMERON [32 elements]" 4 "RTDB_DIMH_X_DIMMERTRSHLD [32 elements]" 3 "RTDB_CANM_S_TXRELAYSTATES [128 elements]" 2 "RTDB_CANM_S_TXGPIOSTATES [32 elements]" 1 "RTDB_CANM_X_RXACTDIMMVAL [32 elements]" 0 "RTDB_CANM_S_RXRELAYINVERTREQ [128 elements]" ;
+VAL_ 18 DMAS_stream_time 5 "stream 5000ms" 4 "stream 1000ms" 3 "stream 500ms" 2 "stream 100ms" 1 "stream 50ms" 0 "stream 10ms" ;
+VAL_ 18 DMAS_cmd_mode 4 "DMAS_MODE_RELEASE_OVERRIDE" 3 "DMAS_MODE_OVERRIDE" 2 "DMAS_MODE_WRITE" 1 "DMAS_MODE_STOP_READ" 0 "DMAS_MODE_READ_REQ" ;
+VAL_ 34 DMAS_var_id 35 "RTDB_MBCM_X_SDM120MREADINGS_19 [21 elements]" 34 "RTDB_MBCM_X_SDM120MREADINGS_18 [21 elements]" 33 "RTDB_MBCM_X_SDM120MREADINGS_17 [21 elements]" 32 "RTDB_MBCM_X_SDM120MREADINGS_16 [21 elements]" 31 "RTDB_MBCM_X_SDM120MREADINGS_15 [21 elements]" 30 "RTDB_MBCM_X_SDM120MREADINGS_14 [21 elements]" 29 "RTDB_MBCM_X_SDM120MREADINGS_13 [21 elements]" 28 "RTDB_MBCM_X_SDM120MREADINGS_12 [21 elements]" 27 "RTDB_MBCM_X_SDM120MREADINGS_11 [21 elements]" 26 "RTDB_MBCM_X_SDM120MREADINGS_10 [21 elements]" 25 "RTDB_MBCM_X_SDM120MREADINGS_9 [21 elements]" 24 "RTDB_MBCM_X_SDM120MREADINGS_8 [21 elements]" 23 "RTDB_MBCM_X_SDM120MREADINGS_7 [21 elements]" 22 "RTDB_MBCM_X_SDM120MREADINGS_6 [21 elements]" 21 "RTDB_MBCM_X_SDM120MREADINGS_5 [21 elements]" 20 "RTDB_MBCM_X_SDM120MREADINGS_4 [21 elements]" 19 "RTDB_MBCM_X_SDM120MREADINGS_3 [21 elements]" 18 "RTDB_MBCM_X_SDM120MREADINGS_2 [21 elements]" 17 "RTDB_MBCM_X_SDM120MREADINGS_1 [21 elements]" 16 "RTDB_MBCM_X_SDM120MREADINGS_0 [21 elements]" 15 "RTDB_MBCM_X_ACTUALRELAYSTATES [16 elements]" 14 "RTDB_MBCM_X_DESIREDRELAYSTATES [16 elements]" 13 "RTDB_MBCM_TI_US_TASKPERIODPWRMETER" 12 "RTDB_MBCM_TI_US_TASKPERIODRELAY" 11 "RTDB_DIOM_X_INPUTSTATES" 10 "RTDB_DIOM_TI_US_TASKTIME" 9 "RTDB_DIOM_TI_US_COOLDOWNPERIOD" 8 "RTDB_DIMH_S_TXDIMMERRDYFLAG [32 elements]" 7 "RTDB_DIMH_TI_MS_TXDIMMERTIME [32 elements]" 6 "RTDB_DIMH_X_TXDIMMERVAL [32 elements]" 5 "RTDB_DIMH_X_DIMMERON [32 elements]" 4 "RTDB_DIMH_X_DIMMERTRSHLD [32 elements]" 3 "RTDB_CANM_S_TXRELAYSTATES [128 elements]" 2 "RTDB_CANM_S_TXGPIOSTATES [32 elements]" 1 "RTDB_CANM_X_RXACTDIMMVAL [32 elements]" 0 "RTDB_CANM_S_RXRELAYINVERTREQ [128 elements]" ;
+VAL_ 34 DMAS_res_status 9 "DMAS_STATUS_INTERNAL_ERROR" 8 "DMAS_STATUS_STREAM_NOT_FOUND" 7 "DMAS_STATUS_STREAM_TABLE_FULL" 6 "DMAS_STATUS_UNAVAILABLE" 5 "DMAS_STATUS_CRC_ERROR" 4 "DMAS_STATUS_VALUE_OUT_OF_RANGE" 3 "DMAS_STATUS_TYPE_MISMATCH" 2 "DMAS_STATUS_INVALID_INDEX" 1 "DMAS_STATUS_INVALID_ID" 0 "DMAS_STATUS_OK" ;
+VAL_ 34 DMAS_res_quality 2 "GOOD" 1 "BAD" 0 "UNRELIABLE" ;
+VAL_ 19 DMAS_var_id 35 "RTDB_MBCM_X_SDM120MREADINGS_19 [21 elements]" 34 "RTDB_MBCM_X_SDM120MREADINGS_18 [21 elements]" 33 "RTDB_MBCM_X_SDM120MREADINGS_17 [21 elements]" 32 "RTDB_MBCM_X_SDM120MREADINGS_16 [21 elements]" 31 "RTDB_MBCM_X_SDM120MREADINGS_15 [21 elements]" 30 "RTDB_MBCM_X_SDM120MREADINGS_14 [21 elements]" 29 "RTDB_MBCM_X_SDM120MREADINGS_13 [21 elements]" 28 "RTDB_MBCM_X_SDM120MREADINGS_12 [21 elements]" 27 "RTDB_MBCM_X_SDM120MREADINGS_11 [21 elements]" 26 "RTDB_MBCM_X_SDM120MREADINGS_10 [21 elements]" 25 "RTDB_MBCM_X_SDM120MREADINGS_9 [21 elements]" 24 "RTDB_MBCM_X_SDM120MREADINGS_8 [21 elements]" 23 "RTDB_MBCM_X_SDM120MREADINGS_7 [21 elements]" 22 "RTDB_MBCM_X_SDM120MREADINGS_6 [21 elements]" 21 "RTDB_MBCM_X_SDM120MREADINGS_5 [21 elements]" 20 "RTDB_MBCM_X_SDM120MREADINGS_4 [21 elements]" 19 "RTDB_MBCM_X_SDM120MREADINGS_3 [21 elements]" 18 "RTDB_MBCM_X_SDM120MREADINGS_2 [21 elements]" 17 "RTDB_MBCM_X_SDM120MREADINGS_1 [21 elements]" 16 "RTDB_MBCM_X_SDM120MREADINGS_0 [21 elements]" 15 "RTDB_MBCM_X_ACTUALRELAYSTATES [16 elements]" 14 "RTDB_MBCM_X_DESIREDRELAYSTATES [16 elements]" 13 "RTDB_MBCM_TI_US_TASKPERIODPWRMETER" 12 "RTDB_MBCM_TI_US_TASKPERIODRELAY" 11 "RTDB_DIOM_X_INPUTSTATES" 10 "RTDB_DIOM_TI_US_TASKTIME" 9 "RTDB_DIOM_TI_US_COOLDOWNPERIOD" 8 "RTDB_DIMH_S_TXDIMMERRDYFLAG [32 elements]" 7 "RTDB_DIMH_TI_MS_TXDIMMERTIME [32 elements]" 6 "RTDB_DIMH_X_TXDIMMERVAL [32 elements]" 5 "RTDB_DIMH_X_DIMMERON [32 elements]" 4 "RTDB_DIMH_X_DIMMERTRSHLD [32 elements]" 3 "RTDB_CANM_S_TXRELAYSTATES [128 elements]" 2 "RTDB_CANM_S_TXGPIOSTATES [32 elements]" 1 "RTDB_CANM_X_RXACTDIMMVAL [32 elements]" 0 "RTDB_CANM_S_RXRELAYINVERTREQ [128 elements]" ;
+VAL_ 19 DMAS_stream_time 5 "stream 5000ms" 4 "stream 1000ms" 3 "stream 500ms" 2 "stream 100ms" 1 "stream 50ms" 0 "stream 10ms" ;
+VAL_ 19 DMAS_cmd_mode 4 "DMAS_MODE_RELEASE_OVERRIDE" 3 "DMAS_MODE_OVERRIDE" 2 "DMAS_MODE_WRITE" 1 "DMAS_MODE_STOP_READ" 0 "DMAS_MODE_READ_REQ" ;
+VAL_ 35 DMAS_var_id 35 "RTDB_MBCM_X_SDM120MREADINGS_19 [21 elements]" 34 "RTDB_MBCM_X_SDM120MREADINGS_18 [21 elements]" 33 "RTDB_MBCM_X_SDM120MREADINGS_17 [21 elements]" 32 "RTDB_MBCM_X_SDM120MREADINGS_16 [21 elements]" 31 "RTDB_MBCM_X_SDM120MREADINGS_15 [21 elements]" 30 "RTDB_MBCM_X_SDM120MREADINGS_14 [21 elements]" 29 "RTDB_MBCM_X_SDM120MREADINGS_13 [21 elements]" 28 "RTDB_MBCM_X_SDM120MREADINGS_12 [21 elements]" 27 "RTDB_MBCM_X_SDM120MREADINGS_11 [21 elements]" 26 "RTDB_MBCM_X_SDM120MREADINGS_10 [21 elements]" 25 "RTDB_MBCM_X_SDM120MREADINGS_9 [21 elements]" 24 "RTDB_MBCM_X_SDM120MREADINGS_8 [21 elements]" 23 "RTDB_MBCM_X_SDM120MREADINGS_7 [21 elements]" 22 "RTDB_MBCM_X_SDM120MREADINGS_6 [21 elements]" 21 "RTDB_MBCM_X_SDM120MREADINGS_5 [21 elements]" 20 "RTDB_MBCM_X_SDM120MREADINGS_4 [21 elements]" 19 "RTDB_MBCM_X_SDM120MREADINGS_3 [21 elements]" 18 "RTDB_MBCM_X_SDM120MREADINGS_2 [21 elements]" 17 "RTDB_MBCM_X_SDM120MREADINGS_1 [21 elements]" 16 "RTDB_MBCM_X_SDM120MREADINGS_0 [21 elements]" 15 "RTDB_MBCM_X_ACTUALRELAYSTATES [16 elements]" 14 "RTDB_MBCM_X_DESIREDRELAYSTATES [16 elements]" 13 "RTDB_MBCM_TI_US_TASKPERIODPWRMETER" 12 "RTDB_MBCM_TI_US_TASKPERIODRELAY" 11 "RTDB_DIOM_X_INPUTSTATES" 10 "RTDB_DIOM_TI_US_TASKTIME" 9 "RTDB_DIOM_TI_US_COOLDOWNPERIOD" 8 "RTDB_DIMH_S_TXDIMMERRDYFLAG [32 elements]" 7 "RTDB_DIMH_TI_MS_TXDIMMERTIME [32 elements]" 6 "RTDB_DIMH_X_TXDIMMERVAL [32 elements]" 5 "RTDB_DIMH_X_DIMMERON [32 elements]" 4 "RTDB_DIMH_X_DIMMERTRSHLD [32 elements]" 3 "RTDB_CANM_S_TXRELAYSTATES [128 elements]" 2 "RTDB_CANM_S_TXGPIOSTATES [32 elements]" 1 "RTDB_CANM_X_RXACTDIMMVAL [32 elements]" 0 "RTDB_CANM_S_RXRELAYINVERTREQ [128 elements]" ;
+VAL_ 35 DMAS_res_status 9 "DMAS_STATUS_INTERNAL_ERROR" 8 "DMAS_STATUS_STREAM_NOT_FOUND" 7 "DMAS_STATUS_STREAM_TABLE_FULL" 6 "DMAS_STATUS_UNAVAILABLE" 5 "DMAS_STATUS_CRC_ERROR" 4 "DMAS_STATUS_VALUE_OUT_OF_RANGE" 3 "DMAS_STATUS_TYPE_MISMATCH" 2 "DMAS_STATUS_INVALID_INDEX" 1 "DMAS_STATUS_INVALID_ID" 0 "DMAS_STATUS_OK" ;
+VAL_ 35 DMAS_res_quality 2 "GOOD" 1 "BAD" 0 "UNRELIABLE" ;
+VAL_ 20 DMAS_var_id 35 "RTDB_MBCM_X_SDM120MREADINGS_19 [21 elements]" 34 "RTDB_MBCM_X_SDM120MREADINGS_18 [21 elements]" 33 "RTDB_MBCM_X_SDM120MREADINGS_17 [21 elements]" 32 "RTDB_MBCM_X_SDM120MREADINGS_16 [21 elements]" 31 "RTDB_MBCM_X_SDM120MREADINGS_15 [21 elements]" 30 "RTDB_MBCM_X_SDM120MREADINGS_14 [21 elements]" 29 "RTDB_MBCM_X_SDM120MREADINGS_13 [21 elements]" 28 "RTDB_MBCM_X_SDM120MREADINGS_12 [21 elements]" 27 "RTDB_MBCM_X_SDM120MREADINGS_11 [21 elements]" 26 "RTDB_MBCM_X_SDM120MREADINGS_10 [21 elements]" 25 "RTDB_MBCM_X_SDM120MREADINGS_9 [21 elements]" 24 "RTDB_MBCM_X_SDM120MREADINGS_8 [21 elements]" 23 "RTDB_MBCM_X_SDM120MREADINGS_7 [21 elements]" 22 "RTDB_MBCM_X_SDM120MREADINGS_6 [21 elements]" 21 "RTDB_MBCM_X_SDM120MREADINGS_5 [21 elements]" 20 "RTDB_MBCM_X_SDM120MREADINGS_4 [21 elements]" 19 "RTDB_MBCM_X_SDM120MREADINGS_3 [21 elements]" 18 "RTDB_MBCM_X_SDM120MREADINGS_2 [21 elements]" 17 "RTDB_MBCM_X_SDM120MREADINGS_1 [21 elements]" 16 "RTDB_MBCM_X_SDM120MREADINGS_0 [21 elements]" 15 "RTDB_MBCM_X_ACTUALRELAYSTATES [16 elements]" 14 "RTDB_MBCM_X_DESIREDRELAYSTATES [16 elements]" 13 "RTDB_MBCM_TI_US_TASKPERIODPWRMETER" 12 "RTDB_MBCM_TI_US_TASKPERIODRELAY" 11 "RTDB_DIOM_X_INPUTSTATES" 10 "RTDB_DIOM_TI_US_TASKTIME" 9 "RTDB_DIOM_TI_US_COOLDOWNPERIOD" 8 "RTDB_DIMH_S_TXDIMMERRDYFLAG [32 elements]" 7 "RTDB_DIMH_TI_MS_TXDIMMERTIME [32 elements]" 6 "RTDB_DIMH_X_TXDIMMERVAL [32 elements]" 5 "RTDB_DIMH_X_DIMMERON [32 elements]" 4 "RTDB_DIMH_X_DIMMERTRSHLD [32 elements]" 3 "RTDB_CANM_S_TXRELAYSTATES [128 elements]" 2 "RTDB_CANM_S_TXGPIOSTATES [32 elements]" 1 "RTDB_CANM_X_RXACTDIMMVAL [32 elements]" 0 "RTDB_CANM_S_RXRELAYINVERTREQ [128 elements]" ;
+VAL_ 20 DMAS_stream_time 5 "stream 5000ms" 4 "stream 1000ms" 3 "stream 500ms" 2 "stream 100ms" 1 "stream 50ms" 0 "stream 10ms" ;
+VAL_ 20 DMAS_cmd_mode 4 "DMAS_MODE_RELEASE_OVERRIDE" 3 "DMAS_MODE_OVERRIDE" 2 "DMAS_MODE_WRITE" 1 "DMAS_MODE_STOP_READ" 0 "DMAS_MODE_READ_REQ" ;
+VAL_ 36 DMAS_var_id 35 "RTDB_MBCM_X_SDM120MREADINGS_19 [21 elements]" 34 "RTDB_MBCM_X_SDM120MREADINGS_18 [21 elements]" 33 "RTDB_MBCM_X_SDM120MREADINGS_17 [21 elements]" 32 "RTDB_MBCM_X_SDM120MREADINGS_16 [21 elements]" 31 "RTDB_MBCM_X_SDM120MREADINGS_15 [21 elements]" 30 "RTDB_MBCM_X_SDM120MREADINGS_14 [21 elements]" 29 "RTDB_MBCM_X_SDM120MREADINGS_13 [21 elements]" 28 "RTDB_MBCM_X_SDM120MREADINGS_12 [21 elements]" 27 "RTDB_MBCM_X_SDM120MREADINGS_11 [21 elements]" 26 "RTDB_MBCM_X_SDM120MREADINGS_10 [21 elements]" 25 "RTDB_MBCM_X_SDM120MREADINGS_9 [21 elements]" 24 "RTDB_MBCM_X_SDM120MREADINGS_8 [21 elements]" 23 "RTDB_MBCM_X_SDM120MREADINGS_7 [21 elements]" 22 "RTDB_MBCM_X_SDM120MREADINGS_6 [21 elements]" 21 "RTDB_MBCM_X_SDM120MREADINGS_5 [21 elements]" 20 "RTDB_MBCM_X_SDM120MREADINGS_4 [21 elements]" 19 "RTDB_MBCM_X_SDM120MREADINGS_3 [21 elements]" 18 "RTDB_MBCM_X_SDM120MREADINGS_2 [21 elements]" 17 "RTDB_MBCM_X_SDM120MREADINGS_1 [21 elements]" 16 "RTDB_MBCM_X_SDM120MREADINGS_0 [21 elements]" 15 "RTDB_MBCM_X_ACTUALRELAYSTATES [16 elements]" 14 "RTDB_MBCM_X_DESIREDRELAYSTATES [16 elements]" 13 "RTDB_MBCM_TI_US_TASKPERIODPWRMETER" 12 "RTDB_MBCM_TI_US_TASKPERIODRELAY" 11 "RTDB_DIOM_X_INPUTSTATES" 10 "RTDB_DIOM_TI_US_TASKTIME" 9 "RTDB_DIOM_TI_US_COOLDOWNPERIOD" 8 "RTDB_DIMH_S_TXDIMMERRDYFLAG [32 elements]" 7 "RTDB_DIMH_TI_MS_TXDIMMERTIME [32 elements]" 6 "RTDB_DIMH_X_TXDIMMERVAL [32 elements]" 5 "RTDB_DIMH_X_DIMMERON [32 elements]" 4 "RTDB_DIMH_X_DIMMERTRSHLD [32 elements]" 3 "RTDB_CANM_S_TXRELAYSTATES [128 elements]" 2 "RTDB_CANM_S_TXGPIOSTATES [32 elements]" 1 "RTDB_CANM_X_RXACTDIMMVAL [32 elements]" 0 "RTDB_CANM_S_RXRELAYINVERTREQ [128 elements]" ;
+VAL_ 36 DMAS_res_status 9 "DMAS_STATUS_INTERNAL_ERROR" 8 "DMAS_STATUS_STREAM_NOT_FOUND" 7 "DMAS_STATUS_STREAM_TABLE_FULL" 6 "DMAS_STATUS_UNAVAILABLE" 5 "DMAS_STATUS_CRC_ERROR" 4 "DMAS_STATUS_VALUE_OUT_OF_RANGE" 3 "DMAS_STATUS_TYPE_MISMATCH" 2 "DMAS_STATUS_INVALID_INDEX" 1 "DMAS_STATUS_INVALID_ID" 0 "DMAS_STATUS_OK" ;
+VAL_ 36 DMAS_res_quality 2 "GOOD" 1 "BAD" 0 "UNRELIABLE" ;
+VAL_ 21 DMAS_var_id 35 "RTDB_MBCM_X_SDM120MREADINGS_19 [21 elements]" 34 "RTDB_MBCM_X_SDM120MREADINGS_18 [21 elements]" 33 "RTDB_MBCM_X_SDM120MREADINGS_17 [21 elements]" 32 "RTDB_MBCM_X_SDM120MREADINGS_16 [21 elements]" 31 "RTDB_MBCM_X_SDM120MREADINGS_15 [21 elements]" 30 "RTDB_MBCM_X_SDM120MREADINGS_14 [21 elements]" 29 "RTDB_MBCM_X_SDM120MREADINGS_13 [21 elements]" 28 "RTDB_MBCM_X_SDM120MREADINGS_12 [21 elements]" 27 "RTDB_MBCM_X_SDM120MREADINGS_11 [21 elements]" 26 "RTDB_MBCM_X_SDM120MREADINGS_10 [21 elements]" 25 "RTDB_MBCM_X_SDM120MREADINGS_9 [21 elements]" 24 "RTDB_MBCM_X_SDM120MREADINGS_8 [21 elements]" 23 "RTDB_MBCM_X_SDM120MREADINGS_7 [21 elements]" 22 "RTDB_MBCM_X_SDM120MREADINGS_6 [21 elements]" 21 "RTDB_MBCM_X_SDM120MREADINGS_5 [21 elements]" 20 "RTDB_MBCM_X_SDM120MREADINGS_4 [21 elements]" 19 "RTDB_MBCM_X_SDM120MREADINGS_3 [21 elements]" 18 "RTDB_MBCM_X_SDM120MREADINGS_2 [21 elements]" 17 "RTDB_MBCM_X_SDM120MREADINGS_1 [21 elements]" 16 "RTDB_MBCM_X_SDM120MREADINGS_0 [21 elements]" 15 "RTDB_MBCM_X_ACTUALRELAYSTATES [16 elements]" 14 "RTDB_MBCM_X_DESIREDRELAYSTATES [16 elements]" 13 "RTDB_MBCM_TI_US_TASKPERIODPWRMETER" 12 "RTDB_MBCM_TI_US_TASKPERIODRELAY" 11 "RTDB_DIOM_X_INPUTSTATES" 10 "RTDB_DIOM_TI_US_TASKTIME" 9 "RTDB_DIOM_TI_US_COOLDOWNPERIOD" 8 "RTDB_DIMH_S_TXDIMMERRDYFLAG [32 elements]" 7 "RTDB_DIMH_TI_MS_TXDIMMERTIME [32 elements]" 6 "RTDB_DIMH_X_TXDIMMERVAL [32 elements]" 5 "RTDB_DIMH_X_DIMMERON [32 elements]" 4 "RTDB_DIMH_X_DIMMERTRSHLD [32 elements]" 3 "RTDB_CANM_S_TXRELAYSTATES [128 elements]" 2 "RTDB_CANM_S_TXGPIOSTATES [32 elements]" 1 "RTDB_CANM_X_RXACTDIMMVAL [32 elements]" 0 "RTDB_CANM_S_RXRELAYINVERTREQ [128 elements]" ;
+VAL_ 21 DMAS_stream_time 5 "stream 5000ms" 4 "stream 1000ms" 3 "stream 500ms" 2 "stream 100ms" 1 "stream 50ms" 0 "stream 10ms" ;
+VAL_ 21 DMAS_cmd_mode 4 "DMAS_MODE_RELEASE_OVERRIDE" 3 "DMAS_MODE_OVERRIDE" 2 "DMAS_MODE_WRITE" 1 "DMAS_MODE_STOP_READ" 0 "DMAS_MODE_READ_REQ" ;
+VAL_ 37 DMAS_var_id 35 "RTDB_MBCM_X_SDM120MREADINGS_19 [21 elements]" 34 "RTDB_MBCM_X_SDM120MREADINGS_18 [21 elements]" 33 "RTDB_MBCM_X_SDM120MREADINGS_17 [21 elements]" 32 "RTDB_MBCM_X_SDM120MREADINGS_16 [21 elements]" 31 "RTDB_MBCM_X_SDM120MREADINGS_15 [21 elements]" 30 "RTDB_MBCM_X_SDM120MREADINGS_14 [21 elements]" 29 "RTDB_MBCM_X_SDM120MREADINGS_13 [21 elements]" 28 "RTDB_MBCM_X_SDM120MREADINGS_12 [21 elements]" 27 "RTDB_MBCM_X_SDM120MREADINGS_11 [21 elements]" 26 "RTDB_MBCM_X_SDM120MREADINGS_10 [21 elements]" 25 "RTDB_MBCM_X_SDM120MREADINGS_9 [21 elements]" 24 "RTDB_MBCM_X_SDM120MREADINGS_8 [21 elements]" 23 "RTDB_MBCM_X_SDM120MREADINGS_7 [21 elements]" 22 "RTDB_MBCM_X_SDM120MREADINGS_6 [21 elements]" 21 "RTDB_MBCM_X_SDM120MREADINGS_5 [21 elements]" 20 "RTDB_MBCM_X_SDM120MREADINGS_4 [21 elements]" 19 "RTDB_MBCM_X_SDM120MREADINGS_3 [21 elements]" 18 "RTDB_MBCM_X_SDM120MREADINGS_2 [21 elements]" 17 "RTDB_MBCM_X_SDM120MREADINGS_1 [21 elements]" 16 "RTDB_MBCM_X_SDM120MREADINGS_0 [21 elements]" 15 "RTDB_MBCM_X_ACTUALRELAYSTATES [16 elements]" 14 "RTDB_MBCM_X_DESIREDRELAYSTATES [16 elements]" 13 "RTDB_MBCM_TI_US_TASKPERIODPWRMETER" 12 "RTDB_MBCM_TI_US_TASKPERIODRELAY" 11 "RTDB_DIOM_X_INPUTSTATES" 10 "RTDB_DIOM_TI_US_TASKTIME" 9 "RTDB_DIOM_TI_US_COOLDOWNPERIOD" 8 "RTDB_DIMH_S_TXDIMMERRDYFLAG [32 elements]" 7 "RTDB_DIMH_TI_MS_TXDIMMERTIME [32 elements]" 6 "RTDB_DIMH_X_TXDIMMERVAL [32 elements]" 5 "RTDB_DIMH_X_DIMMERON [32 elements]" 4 "RTDB_DIMH_X_DIMMERTRSHLD [32 elements]" 3 "RTDB_CANM_S_TXRELAYSTATES [128 elements]" 2 "RTDB_CANM_S_TXGPIOSTATES [32 elements]" 1 "RTDB_CANM_X_RXACTDIMMVAL [32 elements]" 0 "RTDB_CANM_S_RXRELAYINVERTREQ [128 elements]" ;
+VAL_ 37 DMAS_res_status 9 "DMAS_STATUS_INTERNAL_ERROR" 8 "DMAS_STATUS_STREAM_NOT_FOUND" 7 "DMAS_STATUS_STREAM_TABLE_FULL" 6 "DMAS_STATUS_UNAVAILABLE" 5 "DMAS_STATUS_CRC_ERROR" 4 "DMAS_STATUS_VALUE_OUT_OF_RANGE" 3 "DMAS_STATUS_TYPE_MISMATCH" 2 "DMAS_STATUS_INVALID_INDEX" 1 "DMAS_STATUS_INVALID_ID" 0 "DMAS_STATUS_OK" ;
+VAL_ 37 DMAS_res_quality 2 "GOOD" 1 "BAD" 0 "UNRELIABLE" ;
+VAL_ 22 DMAS_var_id 35 "RTDB_MBCM_X_SDM120MREADINGS_19 [21 elements]" 34 "RTDB_MBCM_X_SDM120MREADINGS_18 [21 elements]" 33 "RTDB_MBCM_X_SDM120MREADINGS_17 [21 elements]" 32 "RTDB_MBCM_X_SDM120MREADINGS_16 [21 elements]" 31 "RTDB_MBCM_X_SDM120MREADINGS_15 [21 elements]" 30 "RTDB_MBCM_X_SDM120MREADINGS_14 [21 elements]" 29 "RTDB_MBCM_X_SDM120MREADINGS_13 [21 elements]" 28 "RTDB_MBCM_X_SDM120MREADINGS_12 [21 elements]" 27 "RTDB_MBCM_X_SDM120MREADINGS_11 [21 elements]" 26 "RTDB_MBCM_X_SDM120MREADINGS_10 [21 elements]" 25 "RTDB_MBCM_X_SDM120MREADINGS_9 [21 elements]" 24 "RTDB_MBCM_X_SDM120MREADINGS_8 [21 elements]" 23 "RTDB_MBCM_X_SDM120MREADINGS_7 [21 elements]" 22 "RTDB_MBCM_X_SDM120MREADINGS_6 [21 elements]" 21 "RTDB_MBCM_X_SDM120MREADINGS_5 [21 elements]" 20 "RTDB_MBCM_X_SDM120MREADINGS_4 [21 elements]" 19 "RTDB_MBCM_X_SDM120MREADINGS_3 [21 elements]" 18 "RTDB_MBCM_X_SDM120MREADINGS_2 [21 elements]" 17 "RTDB_MBCM_X_SDM120MREADINGS_1 [21 elements]" 16 "RTDB_MBCM_X_SDM120MREADINGS_0 [21 elements]" 15 "RTDB_MBCM_X_ACTUALRELAYSTATES [16 elements]" 14 "RTDB_MBCM_X_DESIREDRELAYSTATES [16 elements]" 13 "RTDB_MBCM_TI_US_TASKPERIODPWRMETER" 12 "RTDB_MBCM_TI_US_TASKPERIODRELAY" 11 "RTDB_DIOM_X_INPUTSTATES" 10 "RTDB_DIOM_TI_US_TASKTIME" 9 "RTDB_DIOM_TI_US_COOLDOWNPERIOD" 8 "RTDB_DIMH_S_TXDIMMERRDYFLAG [32 elements]" 7 "RTDB_DIMH_TI_MS_TXDIMMERTIME [32 elements]" 6 "RTDB_DIMH_X_TXDIMMERVAL [32 elements]" 5 "RTDB_DIMH_X_DIMMERON [32 elements]" 4 "RTDB_DIMH_X_DIMMERTRSHLD [32 elements]" 3 "RTDB_CANM_S_TXRELAYSTATES [128 elements]" 2 "RTDB_CANM_S_TXGPIOSTATES [32 elements]" 1 "RTDB_CANM_X_RXACTDIMMVAL [32 elements]" 0 "RTDB_CANM_S_RXRELAYINVERTREQ [128 elements]" ;
+VAL_ 22 DMAS_stream_time 5 "stream 5000ms" 4 "stream 1000ms" 3 "stream 500ms" 2 "stream 100ms" 1 "stream 50ms" 0 "stream 10ms" ;
+VAL_ 22 DMAS_cmd_mode 4 "DMAS_MODE_RELEASE_OVERRIDE" 3 "DMAS_MODE_OVERRIDE" 2 "DMAS_MODE_WRITE" 1 "DMAS_MODE_STOP_READ" 0 "DMAS_MODE_READ_REQ" ;
+VAL_ 38 DMAS_var_id 35 "RTDB_MBCM_X_SDM120MREADINGS_19 [21 elements]" 34 "RTDB_MBCM_X_SDM120MREADINGS_18 [21 elements]" 33 "RTDB_MBCM_X_SDM120MREADINGS_17 [21 elements]" 32 "RTDB_MBCM_X_SDM120MREADINGS_16 [21 elements]" 31 "RTDB_MBCM_X_SDM120MREADINGS_15 [21 elements]" 30 "RTDB_MBCM_X_SDM120MREADINGS_14 [21 elements]" 29 "RTDB_MBCM_X_SDM120MREADINGS_13 [21 elements]" 28 "RTDB_MBCM_X_SDM120MREADINGS_12 [21 elements]" 27 "RTDB_MBCM_X_SDM120MREADINGS_11 [21 elements]" 26 "RTDB_MBCM_X_SDM120MREADINGS_10 [21 elements]" 25 "RTDB_MBCM_X_SDM120MREADINGS_9 [21 elements]" 24 "RTDB_MBCM_X_SDM120MREADINGS_8 [21 elements]" 23 "RTDB_MBCM_X_SDM120MREADINGS_7 [21 elements]" 22 "RTDB_MBCM_X_SDM120MREADINGS_6 [21 elements]" 21 "RTDB_MBCM_X_SDM120MREADINGS_5 [21 elements]" 20 "RTDB_MBCM_X_SDM120MREADINGS_4 [21 elements]" 19 "RTDB_MBCM_X_SDM120MREADINGS_3 [21 elements]" 18 "RTDB_MBCM_X_SDM120MREADINGS_2 [21 elements]" 17 "RTDB_MBCM_X_SDM120MREADINGS_1 [21 elements]" 16 "RTDB_MBCM_X_SDM120MREADINGS_0 [21 elements]" 15 "RTDB_MBCM_X_ACTUALRELAYSTATES [16 elements]" 14 "RTDB_MBCM_X_DESIREDRELAYSTATES [16 elements]" 13 "RTDB_MBCM_TI_US_TASKPERIODPWRMETER" 12 "RTDB_MBCM_TI_US_TASKPERIODRELAY" 11 "RTDB_DIOM_X_INPUTSTATES" 10 "RTDB_DIOM_TI_US_TASKTIME" 9 "RTDB_DIOM_TI_US_COOLDOWNPERIOD" 8 "RTDB_DIMH_S_TXDIMMERRDYFLAG [32 elements]" 7 "RTDB_DIMH_TI_MS_TXDIMMERTIME [32 elements]" 6 "RTDB_DIMH_X_TXDIMMERVAL [32 elements]" 5 "RTDB_DIMH_X_DIMMERON [32 elements]" 4 "RTDB_DIMH_X_DIMMERTRSHLD [32 elements]" 3 "RTDB_CANM_S_TXRELAYSTATES [128 elements]" 2 "RTDB_CANM_S_TXGPIOSTATES [32 elements]" 1 "RTDB_CANM_X_RXACTDIMMVAL [32 elements]" 0 "RTDB_CANM_S_RXRELAYINVERTREQ [128 elements]" ;
+VAL_ 38 DMAS_res_status 9 "DMAS_STATUS_INTERNAL_ERROR" 8 "DMAS_STATUS_STREAM_NOT_FOUND" 7 "DMAS_STATUS_STREAM_TABLE_FULL" 6 "DMAS_STATUS_UNAVAILABLE" 5 "DMAS_STATUS_CRC_ERROR" 4 "DMAS_STATUS_VALUE_OUT_OF_RANGE" 3 "DMAS_STATUS_TYPE_MISMATCH" 2 "DMAS_STATUS_INVALID_INDEX" 1 "DMAS_STATUS_INVALID_ID" 0 "DMAS_STATUS_OK" ;
+VAL_ 38 DMAS_res_quality 2 "GOOD" 1 "BAD" 0 "UNRELIABLE" ;
+VAL_ 23 DMAS_var_id 35 "RTDB_MBCM_X_SDM120MREADINGS_19 [21 elements]" 34 "RTDB_MBCM_X_SDM120MREADINGS_18 [21 elements]" 33 "RTDB_MBCM_X_SDM120MREADINGS_17 [21 elements]" 32 "RTDB_MBCM_X_SDM120MREADINGS_16 [21 elements]" 31 "RTDB_MBCM_X_SDM120MREADINGS_15 [21 elements]" 30 "RTDB_MBCM_X_SDM120MREADINGS_14 [21 elements]" 29 "RTDB_MBCM_X_SDM120MREADINGS_13 [21 elements]" 28 "RTDB_MBCM_X_SDM120MREADINGS_12 [21 elements]" 27 "RTDB_MBCM_X_SDM120MREADINGS_11 [21 elements]" 26 "RTDB_MBCM_X_SDM120MREADINGS_10 [21 elements]" 25 "RTDB_MBCM_X_SDM120MREADINGS_9 [21 elements]" 24 "RTDB_MBCM_X_SDM120MREADINGS_8 [21 elements]" 23 "RTDB_MBCM_X_SDM120MREADINGS_7 [21 elements]" 22 "RTDB_MBCM_X_SDM120MREADINGS_6 [21 elements]" 21 "RTDB_MBCM_X_SDM120MREADINGS_5 [21 elements]" 20 "RTDB_MBCM_X_SDM120MREADINGS_4 [21 elements]" 19 "RTDB_MBCM_X_SDM120MREADINGS_3 [21 elements]" 18 "RTDB_MBCM_X_SDM120MREADINGS_2 [21 elements]" 17 "RTDB_MBCM_X_SDM120MREADINGS_1 [21 elements]" 16 "RTDB_MBCM_X_SDM120MREADINGS_0 [21 elements]" 15 "RTDB_MBCM_X_ACTUALRELAYSTATES [16 elements]" 14 "RTDB_MBCM_X_DESIREDRELAYSTATES [16 elements]" 13 "RTDB_MBCM_TI_US_TASKPERIODPWRMETER" 12 "RTDB_MBCM_TI_US_TASKPERIODRELAY" 11 "RTDB_DIOM_X_INPUTSTATES" 10 "RTDB_DIOM_TI_US_TASKTIME" 9 "RTDB_DIOM_TI_US_COOLDOWNPERIOD" 8 "RTDB_DIMH_S_TXDIMMERRDYFLAG [32 elements]" 7 "RTDB_DIMH_TI_MS_TXDIMMERTIME [32 elements]" 6 "RTDB_DIMH_X_TXDIMMERVAL [32 elements]" 5 "RTDB_DIMH_X_DIMMERON [32 elements]" 4 "RTDB_DIMH_X_DIMMERTRSHLD [32 elements]" 3 "RTDB_CANM_S_TXRELAYSTATES [128 elements]" 2 "RTDB_CANM_S_TXGPIOSTATES [32 elements]" 1 "RTDB_CANM_X_RXACTDIMMVAL [32 elements]" 0 "RTDB_CANM_S_RXRELAYINVERTREQ [128 elements]" ;
+VAL_ 23 DMAS_stream_time 5 "stream 5000ms" 4 "stream 1000ms" 3 "stream 500ms" 2 "stream 100ms" 1 "stream 50ms" 0 "stream 10ms" ;
+VAL_ 23 DMAS_cmd_mode 4 "DMAS_MODE_RELEASE_OVERRIDE" 3 "DMAS_MODE_OVERRIDE" 2 "DMAS_MODE_WRITE" 1 "DMAS_MODE_STOP_READ" 0 "DMAS_MODE_READ_REQ" ;
+VAL_ 39 DMAS_var_id 35 "RTDB_MBCM_X_SDM120MREADINGS_19 [21 elements]" 34 "RTDB_MBCM_X_SDM120MREADINGS_18 [21 elements]" 33 "RTDB_MBCM_X_SDM120MREADINGS_17 [21 elements]" 32 "RTDB_MBCM_X_SDM120MREADINGS_16 [21 elements]" 31 "RTDB_MBCM_X_SDM120MREADINGS_15 [21 elements]" 30 "RTDB_MBCM_X_SDM120MREADINGS_14 [21 elements]" 29 "RTDB_MBCM_X_SDM120MREADINGS_13 [21 elements]" 28 "RTDB_MBCM_X_SDM120MREADINGS_12 [21 elements]" 27 "RTDB_MBCM_X_SDM120MREADINGS_11 [21 elements]" 26 "RTDB_MBCM_X_SDM120MREADINGS_10 [21 elements]" 25 "RTDB_MBCM_X_SDM120MREADINGS_9 [21 elements]" 24 "RTDB_MBCM_X_SDM120MREADINGS_8 [21 elements]" 23 "RTDB_MBCM_X_SDM120MREADINGS_7 [21 elements]" 22 "RTDB_MBCM_X_SDM120MREADINGS_6 [21 elements]" 21 "RTDB_MBCM_X_SDM120MREADINGS_5 [21 elements]" 20 "RTDB_MBCM_X_SDM120MREADINGS_4 [21 elements]" 19 "RTDB_MBCM_X_SDM120MREADINGS_3 [21 elements]" 18 "RTDB_MBCM_X_SDM120MREADINGS_2 [21 elements]" 17 "RTDB_MBCM_X_SDM120MREADINGS_1 [21 elements]" 16 "RTDB_MBCM_X_SDM120MREADINGS_0 [21 elements]" 15 "RTDB_MBCM_X_ACTUALRELAYSTATES [16 elements]" 14 "RTDB_MBCM_X_DESIREDRELAYSTATES [16 elements]" 13 "RTDB_MBCM_TI_US_TASKPERIODPWRMETER" 12 "RTDB_MBCM_TI_US_TASKPERIODRELAY" 11 "RTDB_DIOM_X_INPUTSTATES" 10 "RTDB_DIOM_TI_US_TASKTIME" 9 "RTDB_DIOM_TI_US_COOLDOWNPERIOD" 8 "RTDB_DIMH_S_TXDIMMERRDYFLAG [32 elements]" 7 "RTDB_DIMH_TI_MS_TXDIMMERTIME [32 elements]" 6 "RTDB_DIMH_X_TXDIMMERVAL [32 elements]" 5 "RTDB_DIMH_X_DIMMERON [32 elements]" 4 "RTDB_DIMH_X_DIMMERTRSHLD [32 elements]" 3 "RTDB_CANM_S_TXRELAYSTATES [128 elements]" 2 "RTDB_CANM_S_TXGPIOSTATES [32 elements]" 1 "RTDB_CANM_X_RXACTDIMMVAL [32 elements]" 0 "RTDB_CANM_S_RXRELAYINVERTREQ [128 elements]" ;
+VAL_ 39 DMAS_res_status 9 "DMAS_STATUS_INTERNAL_ERROR" 8 "DMAS_STATUS_STREAM_NOT_FOUND" 7 "DMAS_STATUS_STREAM_TABLE_FULL" 6 "DMAS_STATUS_UNAVAILABLE" 5 "DMAS_STATUS_CRC_ERROR" 4 "DMAS_STATUS_VALUE_OUT_OF_RANGE" 3 "DMAS_STATUS_TYPE_MISMATCH" 2 "DMAS_STATUS_INVALID_INDEX" 1 "DMAS_STATUS_INVALID_ID" 0 "DMAS_STATUS_OK" ;
+VAL_ 39 DMAS_res_quality 2 "GOOD" 1 "BAD" 0 "UNRELIABLE" ;
 SIG_VALTYPE_ 48 Lux : 1;
 SIG_VALTYPE_ 22 DMAS_payload_tF32 : 1;
+SIG_VALTYPE_ 38 DMAS_value_tF32 : 1;
 SIG_VALTYPE_ 511 TotalReactEnrgy_kVArh : 1;
 SIG_VALTYPE_ 510 TotalActvEnergy_kWh : 1;
 SIG_VALTYPE_ 510 MaxCurrDmnd_A : 1;

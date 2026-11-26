@@ -1,0 +1,106 @@
+#pragma once
+
+// Overlord RTDB schema: the single authoritative list of variable IDs.
+//
+// - Convention: RTDB_<MODULE>_<NAME>, one contiguous range per module, RTDB_SIZE last.
+// - Every ID has a matching <ID>_SIZE constant with its number of elements (1 for scalars).
+// - Type, limits, defaults, units, comments and initial quality are configured in lib/rtdp/rtdp_config.cpp.
+// - other/CAN_database.dbc is generated from this file (scripts/dbc_gen.py), so keep the formatting below:
+//   one enumerator per line and one "constexpr uint32_t ..._SIZE = N;" per enumerator.
+
+#include <cstdint>
+
+namespace rtdb {
+
+typedef enum {
+    // CANM
+    RTDB_CANM_S_RXRELAYINVERTREQ,
+    RTDB_CANM_X_RXACTDIMMVAL,
+    RTDB_CANM_S_TXGPIOSTATES,
+    RTDB_CANM_S_TXRELAYSTATES,
+
+    // DIMH
+    RTDB_DIMH_X_DIMMERTRSHLD,
+    RTDB_DIMH_X_DIMMERON,
+    RTDB_DIMH_X_TXDIMMERVAL,
+    RTDB_DIMH_TI_MS_TXDIMMERTIME,
+    RTDB_DIMH_S_TXDIMMERRDYFLAG,
+
+    // DIOM
+    RTDB_DIOM_TI_US_COOLDOWNPERIOD,
+    RTDB_DIOM_TI_US_TASKTIME,
+    RTDB_DIOM_X_INPUTSTATES,
+
+    // MBCM
+    RTDB_MBCM_TI_US_TASKPERIODRELAY,
+    RTDB_MBCM_TI_US_TASKPERIODPWRMETER,
+    RTDB_MBCM_X_DESIREDRELAYSTATES,
+    RTDB_MBCM_X_ACTUALRELAYSTATES,
+    RTDB_MBCM_X_SDM120MREADINGS_0,      // one ID per power meter, 0 to 19; keep them consecutive
+    RTDB_MBCM_X_SDM120MREADINGS_1,
+    RTDB_MBCM_X_SDM120MREADINGS_2,
+    RTDB_MBCM_X_SDM120MREADINGS_3,
+    RTDB_MBCM_X_SDM120MREADINGS_4,
+    RTDB_MBCM_X_SDM120MREADINGS_5,
+    RTDB_MBCM_X_SDM120MREADINGS_6,
+    RTDB_MBCM_X_SDM120MREADINGS_7,
+    RTDB_MBCM_X_SDM120MREADINGS_8,
+    RTDB_MBCM_X_SDM120MREADINGS_9,
+    RTDB_MBCM_X_SDM120MREADINGS_10,
+    RTDB_MBCM_X_SDM120MREADINGS_11,
+    RTDB_MBCM_X_SDM120MREADINGS_12,
+    RTDB_MBCM_X_SDM120MREADINGS_13,
+    RTDB_MBCM_X_SDM120MREADINGS_14,
+    RTDB_MBCM_X_SDM120MREADINGS_15,
+    RTDB_MBCM_X_SDM120MREADINGS_16,
+    RTDB_MBCM_X_SDM120MREADINGS_17,
+    RTDB_MBCM_X_SDM120MREADINGS_18,
+    RTDB_MBCM_X_SDM120MREADINGS_19,
+
+    RTDB_SIZE
+} rtdb_id_t;
+
+// Number of elements of each variable
+constexpr uint32_t RTDB_CANM_S_RXRELAYINVERTREQ_SIZE = 128;
+constexpr uint32_t RTDB_CANM_X_RXACTDIMMVAL_SIZE = 32;
+constexpr uint32_t RTDB_CANM_S_TXGPIOSTATES_SIZE = 32;
+constexpr uint32_t RTDB_CANM_S_TXRELAYSTATES_SIZE = 128;
+
+constexpr uint32_t RTDB_DIMH_X_DIMMERTRSHLD_SIZE = 32;
+constexpr uint32_t RTDB_DIMH_X_DIMMERON_SIZE = 32;
+constexpr uint32_t RTDB_DIMH_X_TXDIMMERVAL_SIZE = 32;
+constexpr uint32_t RTDB_DIMH_TI_MS_TXDIMMERTIME_SIZE = 32;
+constexpr uint32_t RTDB_DIMH_S_TXDIMMERRDYFLAG_SIZE = 32;
+
+constexpr uint32_t RTDB_DIOM_TI_US_COOLDOWNPERIOD_SIZE = 1;
+constexpr uint32_t RTDB_DIOM_TI_US_TASKTIME_SIZE = 1;
+constexpr uint32_t RTDB_DIOM_X_INPUTSTATES_SIZE = 1;
+
+constexpr uint32_t RTDB_MBCM_TI_US_TASKPERIODRELAY_SIZE = 1;
+constexpr uint32_t RTDB_MBCM_TI_US_TASKPERIODPWRMETER_SIZE = 1;
+constexpr uint32_t RTDB_MBCM_X_DESIREDRELAYSTATES_SIZE = 16;
+constexpr uint32_t RTDB_MBCM_X_ACTUALRELAYSTATES_SIZE = 16;
+constexpr uint32_t RTDB_MBCM_X_SDM120MREADINGS_0_SIZE = 21;
+constexpr uint32_t RTDB_MBCM_X_SDM120MREADINGS_1_SIZE = 21;
+constexpr uint32_t RTDB_MBCM_X_SDM120MREADINGS_2_SIZE = 21;
+constexpr uint32_t RTDB_MBCM_X_SDM120MREADINGS_3_SIZE = 21;
+constexpr uint32_t RTDB_MBCM_X_SDM120MREADINGS_4_SIZE = 21;
+constexpr uint32_t RTDB_MBCM_X_SDM120MREADINGS_5_SIZE = 21;
+constexpr uint32_t RTDB_MBCM_X_SDM120MREADINGS_6_SIZE = 21;
+constexpr uint32_t RTDB_MBCM_X_SDM120MREADINGS_7_SIZE = 21;
+constexpr uint32_t RTDB_MBCM_X_SDM120MREADINGS_8_SIZE = 21;
+constexpr uint32_t RTDB_MBCM_X_SDM120MREADINGS_9_SIZE = 21;
+constexpr uint32_t RTDB_MBCM_X_SDM120MREADINGS_10_SIZE = 21;
+constexpr uint32_t RTDB_MBCM_X_SDM120MREADINGS_11_SIZE = 21;
+constexpr uint32_t RTDB_MBCM_X_SDM120MREADINGS_12_SIZE = 21;
+constexpr uint32_t RTDB_MBCM_X_SDM120MREADINGS_13_SIZE = 21;
+constexpr uint32_t RTDB_MBCM_X_SDM120MREADINGS_14_SIZE = 21;
+constexpr uint32_t RTDB_MBCM_X_SDM120MREADINGS_15_SIZE = 21;
+constexpr uint32_t RTDB_MBCM_X_SDM120MREADINGS_16_SIZE = 21;
+constexpr uint32_t RTDB_MBCM_X_SDM120MREADINGS_17_SIZE = 21;
+constexpr uint32_t RTDB_MBCM_X_SDM120MREADINGS_18_SIZE = 21;
+constexpr uint32_t RTDB_MBCM_X_SDM120MREADINGS_19_SIZE = 21;
+
+constexpr uint32_t RTDB_MBCM_SDM120M_METER_COUNT = 20;  ///< RTDB_MBCM_X_SDM120MREADINGS_0 .. _19
+
+} // namespace rtdb

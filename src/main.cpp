@@ -41,7 +41,7 @@ extern "C" void app_main(void)
         };
         canp_init(&CanpCfg);
 
-        rtdp_init();
+        rtdp_esp_init();
         sera_print("RTDB module initialized\n");
 
         tDMAS_INITDATA_STR DmasCfg =
@@ -103,7 +103,7 @@ extern "C" void app_main(void)
                     msgPtr_pstr->canMsg_str.data[6] = preparedData.payload_U8[6];
                     msgPtr_pstr->canMsg_str.data[7] = preparedData.payload_U8[7];
 
-                    msgPtr_pstr->canMsg_str.identifier = 0x20;
+                    msgPtr_pstr->canMsg_str.identifier = preparedData.identifier_U32;
                     msgPtr_pstr->canRdyForTx_tB = true;
                 }
                 else
@@ -145,6 +145,8 @@ extern "C" void app_main(void)
         counter += MAIN_TI_ms_TASK_DELAY_U32;
 
         canm_transceive_run_5ms();
+
+        rtdp_run_5ms();
 
         dmas_run_5ms();
 

@@ -6,7 +6,6 @@
 #pragma once
 
 #include "pina.h"
-#include "rtdb.h"
 #include "errh.h"
 
 #define DIOM_API_INIT_U32                  ((uint32_t) 1)
