@@ -151,8 +151,6 @@ extern "C" void app_main(void)
 
         dmas_run_5ms();
 
-        diom_run_5ms();
-
         nvsm_run_5ms();
 
         dimh_run_5ms();

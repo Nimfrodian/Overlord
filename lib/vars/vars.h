@@ -29,7 +29,8 @@ typedef uint32_t tU32;
 typedef int8_t tS8;
 typedef int16_t tS16;
 typedef int32_t tS32;
-typedef tU8 tB;
+typedef int64_t tS64;
+typedef bool tB;
 typedef tU32 tE;
 typedef float tF32;
 

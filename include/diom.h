@@ -9,6 +9,7 @@
 #include "errh.h"
 
 #define DIOM_API_INIT_U32                  ((uint32_t) 1)
+#define DIOM_ERR_TASK_CREATE_U32           ((uint32_t) 1)
 
 #define DIOM_NUM_OF_MUX_U32         ((uint32_t) 4)   ///< number of multiplexors
 #define DIOM_NUM_OF_MUX_INPUTS_U32  ((uint32_t) 8)   ///< number of inputs per multiplexor
@@ -45,4 +46,3 @@ typedef enum
 #define DIOM_MUX_NUM_OF_OUTPUTS_U32 ((uint32_t) 2)
 
 void diom_init(tDIOM_INITDATA_STR* DiomCfg);
-void diom_run_5ms(void);

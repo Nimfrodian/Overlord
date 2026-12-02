@@ -63,7 +63,7 @@ static tU32 dmas_toRaw(T Value)
     {
         memcpy(&raw_U32, &Value, sizeof(Value));
     }
-    else if constexpr (std::is_same_v<T, bool>)
+    else if constexpr (std::is_same_v<T, tB>)
     {
         raw_U32 = Value ? 1 : 0;
     }
@@ -83,7 +83,7 @@ static T dmas_fromRaw(tU32 Raw_U32)
         memcpy(&value_F32, &Raw_U32, sizeof(value_F32));
         return value_F32;
     }
-    else if constexpr (std::is_same_v<T, bool>)
+    else if constexpr (std::is_same_v<T, tB>)
     {
         return 0 != Raw_U32;
     }
@@ -190,7 +190,7 @@ static tDMAS_STATUS_E dmas_dispatchType(tDMAS_VARTYPE_E VarType_E, Fn Function)
         }
         case DMAS_TB:
         {
-            status_E = Function(bool{});
+            status_E = Function(tB{});
             break;
         }
         default:
@@ -246,7 +246,7 @@ static tDMAS_STATUS_E dmas_readTyped(tU8 VarId_U8, tU16 VarIndex_U16, tU32& Raw_
 template<typename T>
 static tDMAS_STATUS_E dmas_writeTyped(tU8 VarId_U8, tU16 VarIndex_U16, tU32 Raw_U32)
 {
-    if constexpr (std::is_same_v<T, bool>)
+    if constexpr (std::is_same_v<T, tB>)
     {
         if (Raw_U32 > 1)
         {
@@ -259,7 +259,7 @@ static tDMAS_STATUS_E dmas_writeTyped(tU8 VarId_U8, tU16 VarIndex_U16, tU32 Raw_
 template<typename T>
 static tDMAS_STATUS_E dmas_overrideTyped(tU8 VarId_U8, tU16 VarIndex_U16, tU32 Raw_U32)
 {
-    if constexpr (std::is_same_v<T, bool>)
+    if constexpr (std::is_same_v<T, tB>)
     {
         if (Raw_U32 > 1)
         {

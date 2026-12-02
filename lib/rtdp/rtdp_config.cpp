@@ -65,17 +65,17 @@ tU32 rtdp_configSchema(void)
     }
 
     // CANM
-    problems_U32 += rtdp_config<bool>(RTDB_CANM_S_RXRELAYINVERTREQ, false, false, true, RTDB_CANM_S_RXRELAYINVERTREQ_SIZE, "", "Relay invert requests", RTDB_QUALITY_UNRELIABLE);
+    problems_U32 += rtdp_config<tB>(RTDB_CANM_S_RXRELAYINVERTREQ, false, false, true, RTDB_CANM_S_RXRELAYINVERTREQ_SIZE, "", "Relay invert requests", RTDB_QUALITY_UNRELIABLE);
     problems_U32 += rtdp_config<uint16_t>(RTDB_CANM_X_RXACTDIMMVAL, 0, 0, 1000, RTDB_CANM_X_RXACTDIMMVAL_SIZE, "", "Actual dimmer value in 0.1 prcnt as received on CAN", RTDB_QUALITY_UNRELIABLE);
-    problems_U32 += rtdp_config<bool>(RTDB_CANM_S_TXGPIOSTATES, false, false, true, RTDB_CANM_S_TXGPIOSTATES_SIZE, "", "State of GPIOs", RTDB_QUALITY_UNRELIABLE);
-    problems_U32 += rtdp_config<bool>(RTDB_CANM_S_TXRELAYSTATES, false, false, true, RTDB_CANM_S_TXRELAYSTATES_SIZE, "", "State of relays", RTDB_QUALITY_UNRELIABLE);
+    problems_U32 += rtdp_config<tB>(RTDB_CANM_S_TXGPIOSTATES, false, false, true, RTDB_CANM_S_TXGPIOSTATES_SIZE, "", "State of GPIOs", RTDB_QUALITY_UNRELIABLE);
+    problems_U32 += rtdp_config<tB>(RTDB_CANM_S_TXRELAYSTATES, false, false, true, RTDB_CANM_S_TXRELAYSTATES_SIZE, "", "State of relays", RTDB_QUALITY_UNRELIABLE);
 
     // DIMH
     problems_U32 += rtdp_config<uint16_t>(RTDB_DIMH_X_DIMMERTRSHLD, 0, 0, 1000, RTDB_DIMH_X_DIMMERTRSHLD_SIZE, "", "Dimmer treshold. If actual value is below this treshold the dimmer is considered OFF", RTDB_QUALITY_GOOD);
     problems_U32 += rtdp_config<uint16_t>(RTDB_DIMH_X_DIMMERON, 500, 0, 1000, RTDB_DIMH_X_DIMMERON_SIZE, "", "Dimmer ON value. When dimmer is set to ON this value is used to set the dimmer", RTDB_QUALITY_GOOD);
     problems_U32 += rtdp_config<uint16_t>(RTDB_DIMH_X_TXDIMMERVAL, 0, 0, 1000, RTDB_DIMH_X_TXDIMMERVAL_SIZE, "", "Dimmer value in 0.1 prcnt", RTDB_QUALITY_GOOD);
     problems_U32 += rtdp_config<uint32_t>(RTDB_DIMH_TI_MS_TXDIMMERTIME, 1000, 0, UINT32_MAX, RTDB_DIMH_TI_MS_TXDIMMERTIME_SIZE, "ms", "Dimming time in ms for both on and off", RTDB_QUALITY_GOOD);
-    problems_U32 += rtdp_config<bool>(RTDB_DIMH_S_TXDIMMERRDYFLAG, false, false, true, RTDB_DIMH_S_TXDIMMERRDYFLAG_SIZE, "", "Dimmer data ready flag. Set by DIMH, cleared by CANM", RTDB_QUALITY_GOOD);
+    problems_U32 += rtdp_config<tB>(RTDB_DIMH_S_TXDIMMERRDYFLAG, false, false, true, RTDB_DIMH_S_TXDIMMERRDYFLAG_SIZE, "", "Dimmer data ready flag. Set by DIMH, cleared by CANM", RTDB_QUALITY_GOOD);
 
     // DIOM
     problems_U32 += rtdp_config<uint32_t>(RTDB_DIOM_TI_US_COOLDOWNPERIOD, 3000, 10, 100000, RTDB_DIOM_TI_US_COOLDOWNPERIOD_SIZE, "us", "Time in us for how long the signal has to settle before change to it can be registered again.", RTDB_QUALITY_GOOD);

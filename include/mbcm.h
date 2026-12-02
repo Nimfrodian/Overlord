@@ -16,6 +16,12 @@
 #define MBCM_API_MB_PRERUN_U32             ((uint32_t) 4)
 
 #define MBCM_ERR_WRONG_DATA_U32            ((uint32_t) 1)
+#define MBCM_ERR_RELAY_TIMEOUT_U32         ((uint32_t) 2)
+#define MBCM_ERR_RELAY_UART_U32            ((uint32_t) 3)
+#define MBCM_ERR_RELAY_NOT_DISCOVERED_U32  ((uint32_t) 4)
+#define MBCM_ERR_METER_TIMEOUT_U32         ((uint32_t) 5)
+#define MBCM_ERR_METER_UART_U32            ((uint32_t) 6)
+#define MBCM_ERR_METER_NOT_DISCOVERED_U32  ((uint32_t) 7)
 
 #define MBCM_MAX_RELAY_BOARDS_U32          ((uint32_t) 16)   ///< max number of relay boards. Id's 1-16
 #define MBCM_MAX_PWR_METERS_U32            ((uint32_t) 20)   ///< max number of power meters. Id's 1-20

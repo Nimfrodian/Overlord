@@ -52,6 +52,20 @@ static void test_float_and_bool_values_round_trip()
     TEST_ASSERT_FALSE(rtdp_read<bool>(RTDB_CANM_S_TXGPIOSTATES, 30));
 }
 
+static void test_tb_boolean_arrays_remain_distinct_from_bytes()
+{
+    const tB written_aB[] = {true, false, true};
+    tB read_aB[3] = {};
+    TEST_ASSERT_EQUAL(RTDB_OK, rtdp_writeArray<tB>(RTDB_CANM_S_TXGPIOSTATES, written_aB, 3));
+    TEST_ASSERT_EQUAL(RTDB_OK, rtdp_readArray<tB>(RTDB_CANM_S_TXGPIOSTATES, read_aB, 3));
+    TEST_ASSERT_TRUE(read_aB[0]);
+    TEST_ASSERT_FALSE(read_aB[1]);
+    TEST_ASSERT_TRUE(read_aB[2]);
+
+    tU8 byte_U8 = 0;
+    TEST_ASSERT_EQUAL(RTDB_ERR_TYPE_MISMATCH, rtdp_readChecked<tU8>(RTDB_CANM_S_TXGPIOSTATES, byte_U8));
+}
+
 static void test_array_operations_work_on_ranges()
 {
     const uint8_t written[4] = {1, 2, 3, 4};
@@ -393,6 +407,7 @@ int main(int argc, char** argv)
     RUN_TEST(test_scalar_values_round_trip);
     RUN_TEST(test_array_elements_round_trip_independently);
     RUN_TEST(test_float_and_bool_values_round_trip);
+    RUN_TEST(test_tb_boolean_arrays_remain_distinct_from_bytes);
     RUN_TEST(test_array_operations_work_on_ranges);
     RUN_TEST(test_read_of_unreadable_value_returns_zero);
     RUN_TEST(test_write_makes_a_variable_good_and_quality_can_be_set);

@@ -72,7 +72,7 @@ void dimh_run_5ms(void)
             }
             rtdp_write<uint16_t>(RTDB_DIMH_X_TXDIMMERVAL, newDimVal_U16, i);
 
-            rtdp_write<bool>(RTDB_DIMH_S_TXDIMMERRDYFLAG, true, i);
+            rtdp_write<tB>(RTDB_DIMH_S_TXDIMMERRDYFLAG, true, i);
         }
     }
     dimh_s_prevGpioStates = dimh_s_currGpioStates;

@@ -113,13 +113,13 @@ void canm_transceive_run_5ms(void)
                     canMsg_0x150.data_length_code = 8;
                     // publish the states to RTDB and send what is read back from there, so that an override reaches the bus
                     tU32 gpioStates = rtdp_read<uint32_t>(RTDB_DIOM_X_INPUTSTATES);
-                    bool txGpioStates_aB[RTDB_CANM_S_TXGPIOSTATES_SIZE] = {};
+                    tB txGpioStates_aB[RTDB_CANM_S_TXGPIOSTATES_SIZE] = {};
                     for (tU8 gpioIndx_U8 = 0; gpioIndx_U8 < RTDB_CANM_S_TXGPIOSTATES_SIZE; gpioIndx_U8++)
                     {
                         txGpioStates_aB[gpioIndx_U8] = (gpioStates >> gpioIndx_U8) & 0x01;
                     }
-                    rtdp_writeArray<bool>(RTDB_CANM_S_TXGPIOSTATES, txGpioStates_aB, RTDB_CANM_S_TXGPIOSTATES_SIZE, 0, rtdp_getQuality(RTDB_DIOM_X_INPUTSTATES));
-                    rtdp_readArray<bool>(RTDB_CANM_S_TXGPIOSTATES, txGpioStates_aB, RTDB_CANM_S_TXGPIOSTATES_SIZE);
+                    rtdp_writeArray<tB>(RTDB_CANM_S_TXGPIOSTATES, txGpioStates_aB, RTDB_CANM_S_TXGPIOSTATES_SIZE, 0, rtdp_getQuality(RTDB_DIOM_X_INPUTSTATES));
+                    rtdp_readArray<tB>(RTDB_CANM_S_TXGPIOSTATES, txGpioStates_aB, RTDB_CANM_S_TXGPIOSTATES_SIZE);
                     for (tU8 byteIndx_U8 = 0; byteIndx_U8 < 4; byteIndx_U8++)
                     {
                         canMsg_0x150.data[byteIndx_U8] = 0;    // clear the data location
@@ -133,14 +133,14 @@ void canm_transceive_run_5ms(void)
                 // send 0x110 and 0x111 Relay feedback status
                 {
                     tU8 actualRelayStates_aU8[RTDB_MBCM_X_ACTUALRELAYSTATES_SIZE] = {};
-                    bool txRelayStates_aB[RTDB_CANM_S_TXRELAYSTATES_SIZE] = {};
+                    tB txRelayStates_aB[RTDB_CANM_S_TXRELAYSTATES_SIZE] = {};
                     rtdp_readArray<uint8_t>(RTDB_MBCM_X_ACTUALRELAYSTATES, actualRelayStates_aU8, RTDB_MBCM_X_ACTUALRELAYSTATES_SIZE);
                     for (tU8 relayIndx_U8 = 0; relayIndx_U8 < RTDB_CANM_S_TXRELAYSTATES_SIZE; relayIndx_U8++)
                     {
                         txRelayStates_aB[relayIndx_U8] = (actualRelayStates_aU8[relayIndx_U8 / 8] >> (relayIndx_U8 % 8)) & 0x01;
                     }
-                    rtdp_writeArray<bool>(RTDB_CANM_S_TXRELAYSTATES, txRelayStates_aB, RTDB_CANM_S_TXRELAYSTATES_SIZE, 0, rtdp_getQuality(RTDB_MBCM_X_ACTUALRELAYSTATES));
-                    rtdp_readArray<bool>(RTDB_CANM_S_TXRELAYSTATES, txRelayStates_aB, RTDB_CANM_S_TXRELAYSTATES_SIZE);
+                    rtdp_writeArray<tB>(RTDB_CANM_S_TXRELAYSTATES, txRelayStates_aB, RTDB_CANM_S_TXRELAYSTATES_SIZE, 0, rtdp_getQuality(RTDB_MBCM_X_ACTUALRELAYSTATES));
+                    rtdp_readArray<tB>(RTDB_CANM_S_TXRELAYSTATES, txRelayStates_aB, RTDB_CANM_S_TXRELAYSTATES_SIZE);
 
                     static tCANM_MSG canMsg_0x110 = {};
                     static tCANM_MSG canMsg_0x111 = {};
@@ -206,13 +206,13 @@ void canm_transceive_run_5ms(void)
 
             // event based
             {
-                bool dimmerRdyFlags_aB[10] = {};
-                rtdp_readArray<bool>(RTDB_DIMH_S_TXDIMMERRDYFLAG, dimmerRdyFlags_aB, 10);   // TODO: update 10 dimmer outputs
+                tB dimmerRdyFlags_aB[10] = {};
+                rtdp_readArray<tB>(RTDB_DIMH_S_TXDIMMERRDYFLAG, dimmerRdyFlags_aB, 10);   // TODO: update 10 dimmer outputs
                 for (tU8 i = 0; i < 10; i++)
                 {
                     if (dimmerRdyFlags_aB[i])
                     {
-                        rtdp_write<bool>(RTDB_DIMH_S_TXDIMMERRDYFLAG, false, i);
+                        rtdp_write<tB>(RTDB_DIMH_S_TXDIMMERRDYFLAG, false, i);
                         tU32 dimmTime_U32 = rtdp_read<uint32_t>(RTDB_DIMH_TI_MS_TXDIMMERTIME, i);
                         tU16 dimmVal_U16 = rtdp_read<uint16_t>(RTDB_DIMH_X_TXDIMMERVAL, i);
                         tU32 dimmMask_U32 = 0x01 << i;
@@ -249,12 +249,12 @@ void canm_transceive_run_5ms(void)
                 case (0x100):
                 case (0x101):
                 {
-                    bool relayInvertReq_aB[64] = {};
+                    tB relayInvertReq_aB[64] = {};
                     for (tU8 i = 0; i < 64; i++)
                     {
                         relayInvertReq_aB[i] = (rxMessage.data[i / 8] >> (i % 8)) & 0x01;
                     }
-                    rtdp_writeArray<bool>(RTDB_CANM_S_RXRELAYINVERTREQ, relayInvertReq_aB, 64, (0x100 == rxId) ? 0 : 64);
+                    rtdp_writeArray<tB>(RTDB_CANM_S_RXRELAYINVERTREQ, relayInvertReq_aB, 64, (0x100 == rxId) ? 0 : 64);
                     break;
                 }
                 // message CAN_DIMMER_EXT_COMMAND_MESSAGE
