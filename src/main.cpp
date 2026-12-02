@@ -1,4 +1,5 @@
 #include "main.h"
+#include "rtos_delay.h"
 
 // Firmware version 2.xx.yy
 
@@ -156,6 +157,6 @@ extern "C" void app_main(void)
 
         dimh_run_5ms();
 
-        vTaskDelay(MAIN_TI_ms_TASK_DELAY_U32 / portTICK_PERIOD_MS);
+        RTOS_DELAY_MS(MAIN_TI_ms_TASK_DELAY_U32);
     }
 }

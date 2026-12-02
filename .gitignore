@@ -34,3 +34,6 @@
 .pio/
 .vs/
 sdkconfig.old
+
+# the only sdkconfig is sdkconfig.esp32_board_deploy
+/sdkconfig

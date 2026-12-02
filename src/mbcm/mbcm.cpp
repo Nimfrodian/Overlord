@@ -5,6 +5,7 @@
 #include "crcm.h"
 #include "nvsm.h"
 #include "mdll.h"
+#include "rtos_delay.h"
 #include <cstring>
 
 using namespace rtdb;
@@ -161,7 +162,7 @@ void Modbus1_task(void* param)
         }
         prevI = currI + 1; // update previous index
         if (prevI >= MBCM_MAX_RELAY_BOARDS_U32) prevI -= MBCM_MAX_RELAY_BOARDS_U32; // wrap around
-        vTaskDelay(pdMS_TO_TICKS(taskPeriod_U32 / 1000));
+        RTOS_DELAY_MS(taskPeriod_U32 / 1000);
     }
     // delete task if illegal state was reached
     vTaskDelete( NULL );
@@ -226,7 +227,7 @@ void Modbus2_task(void* param)
         // send command to read state
         uart_write_bytes(MBCM_MB2_UART_NUM_STR, (const char*) MbMsgData, 8);
 
-        vTaskDelay(pdMS_TO_TICKS(mbcm_ti_us_readTaskPeriod(RTDB_MBCM_TI_US_TASKPERIODPWRMETER, MBCM_TI_US_FALLBACK_TASK_PERIOD_PWRMETER_U32) / 1000));
+        RTOS_DELAY_MS(mbcm_ti_us_readTaskPeriod(RTDB_MBCM_TI_US_TASKPERIODPWRMETER, MBCM_TI_US_FALLBACK_TASK_PERIOD_PWRMETER_U32) / 1000);
     }
     // delete task if illegal state was reached
     vTaskDelete( NULL );
@@ -248,7 +249,7 @@ void Modbus_prerunTask(void* param)
         MbMsgData[7] = (crc >> 0) & 0xFF;       // CRC LOW
         // send command to update relay states
         uart_write_bytes(MBCM_MB1_UART_NUM_STR, (const char*) MbMsgData, 8);
-        vTaskDelay(pdMS_TO_TICKS(5));
+        RTOS_DELAY_MS(5);
 
         // Read current relay states
         tU8 buffer[32]= {0};
