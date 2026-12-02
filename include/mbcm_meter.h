@@ -9,12 +9,15 @@ constexpr tU32 MBCM_METER_RESPONSE_BOUND_MS_U32 = 100;
 constexpr tU32 MBCM_METER_MAX_RETRY_MS_U32 = 5000;
 constexpr tU32 MBCM_METER_READING_COUNT_U32 = 21;
 constexpr tU32 MBCM_METER_ALL_READINGS_U32 = (1U << MBCM_METER_READING_COUNT_U32) - 1;
+constexpr tU32 MBCM_METER_PAIR_COUNT_U32 = (MBCM_METER_READING_COUNT_U32 + 1) / 2;
 
 struct tMBCM_METER_STR
 {
     tB seen_B = false;
     tU8 nextReading_U8 = 0;
     tU32 readingsMask_U32 = 0;
+    tU32 canFreshMask_U32 = 0;
+    tF32 canReadings_aF32[MBCM_METER_READING_COUNT_U32] = {};
     tU32 timeoutMs_U32 = MBCM_METER_MAX_TIMEOUT_MS_U32;
     tU32 retryMs_U32 = 0;
     tS64 retryAtUs_S64 = 0;
@@ -22,6 +25,7 @@ struct tMBCM_METER_STR
     void failed(tS64 nowUs_S64)
     {
         readingsMask_U32 = 0;
+        canFreshMask_U32 = 0;
         timeoutMs_U32 = (timeoutMs_U32 < MBCM_METER_MAX_TIMEOUT_MS_U32 / 2) ? timeoutMs_U32 * 2 : MBCM_METER_MAX_TIMEOUT_MS_U32;
         retryMs_U32 = (retryMs_U32 == 0) ? 250 : ((retryMs_U32 < MBCM_METER_MAX_RETRY_MS_U32 / 2) ? retryMs_U32 * 2 : MBCM_METER_MAX_RETRY_MS_U32);
         retryAtUs_S64 = nowUs_S64 + static_cast<tS64>(retryMs_U32) * 1000;
@@ -41,6 +45,39 @@ struct tMBCM_METER_STR
     void advanceReading()
     {
         nextReading_U8 = (nextReading_U8 + 1) % MBCM_METER_READING_COUNT_U32;
+    }
+
+    void updateCanReading(tU8 index_U8, tF32 value_F32)
+    {
+        canReadings_aF32[index_U8] = value_F32;
+        canFreshMask_U32 |= 1U << index_U8;
+    }
+
+    tU32 canPairMask(tU8 pair_U8) const
+    {
+        const tU8 first_U8 = pair_U8 * 2;
+        return (first_U8 + 1 < MBCM_METER_READING_COUNT_U32) ? (3U << first_U8) : (1U << first_U8);
+    }
+
+    tB canPairReady(tU8 pair_U8) const
+    {
+        const tU32 mask_U32 = canPairMask(pair_U8);
+        return (canFreshMask_U32 & mask_U32) == mask_U32;
+    }
+
+    template<typename Queue>
+    tB queueCanPairs(tU8 meter_U8, Queue queue)
+    {
+        for (tU8 pair_U8 = 0; pair_U8 < MBCM_METER_PAIR_COUNT_U32; pair_U8++)
+        {
+            if (!canPairReady(pair_U8)) continue;
+            const tU8 first_U8 = pair_U8 * 2;
+            const tF32 second_F32 = (first_U8 + 1 < MBCM_METER_READING_COUNT_U32) ?
+                                    canReadings_aF32[first_U8 + 1] : 0.0f;
+            if (!queue(meter_U8, pair_U8, canReadings_aF32[first_U8], second_F32)) return false;
+            canFreshMask_U32 &= ~canPairMask(pair_U8);
+        }
+        return true;
     }
 };
 

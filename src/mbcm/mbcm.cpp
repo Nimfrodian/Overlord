@@ -8,6 +8,7 @@
 #include "rtos_delay.h"
 #include "mbcm_relay.h"
 #include "mbcm_meter.h"
+#include "canm.h"
 #include "esp_timer.h"
 #include <cmath>
 #include <cstring>
@@ -271,6 +272,24 @@ static void mbcm_meterQuarantine(tS64 sentAtUs_S64, tS64& busReadyAtUs_S64)
     if (busReadyAtUs_S64 < quarantine_S64) busReadyAtUs_S64 = quarantine_S64;
 }
 
+static void mbcm_queueMeterPairs(tMBCM_METER_STR* meters_pstr)
+{
+    static tB queueFull_B = false;
+    for (tU8 meter_U8 = 0; meter_U8 < MBCM_MAX_PWR_METERS_U32; meter_U8++)
+    {
+        if (!meters_pstr[meter_U8].queueCanPairs(meter_U8, canm_queueMeterPair))
+        {
+            if (!queueFull_B)
+            {
+                errh_reportError(ERRH_WARNING, MODULE_CANM, meter_U8, CANM_API_METER_TX_U32, CANM_ERR_METER_QUEUE_FULL_U32);
+                queueFull_B = true;
+            }
+            return;
+        }
+    }
+    queueFull_B = false;
+}
+
 void Modbus2_task(void* param_pV)
 {
     constexpr tS64 frameGapUs_S64 = 3646;
@@ -329,11 +348,25 @@ void Modbus2_task(void* param_pV)
                         if (RTDB_OK == rtdp_write<tF32>(static_cast<rtdb_id_t>(RTDB_MBCM_X_SDM120MREADINGS_0 + activeMeter_U8),
                                                          value_F32, meter_str.nextReading_U8, quality_E))
                         {
-                            meter_str.readingsMask_U32 = readingsMask_U32;
+                            tF32 published_F32 = 0.0f;
+                            if (RTDB_OK == rtdp_readChecked<tF32>(static_cast<rtdb_id_t>(RTDB_MBCM_X_SDM120MREADINGS_0 + activeMeter_U8),
+                                                                   published_F32, meter_str.nextReading_U8) && std::isfinite(published_F32))
+                            {
+                                meter_str.readingsMask_U32 = readingsMask_U32;
+                                meter_str.updateCanReading(meter_str.nextReading_U8, published_F32);
+                            }
+                            else
+                            {
+                                meter_str.readingsMask_U32 = 0;
+                                meter_str.canFreshMask_U32 = 0;
+                                rtdp_setQuality(static_cast<rtdb_id_t>(RTDB_MBCM_X_SDM120MREADINGS_0 + activeMeter_U8), RTDB_QUALITY_BAD);
+                                errh_reportError(ERRH_WARNING, MODULE_MBCM, activeMeter_U8, MBCM_API_MB2_RUN_U32, MBCM_ERR_WRONG_DATA_U32);
+                            }
                         }
                         else
                         {
                             meter_str.readingsMask_U32 = 0;
+                            meter_str.canFreshMask_U32 = 0;
                             rtdp_setQuality(static_cast<rtdb_id_t>(RTDB_MBCM_X_SDM120MREADINGS_0 + activeMeter_U8), RTDB_QUALITY_BAD);
                         }
                     }
@@ -360,6 +393,8 @@ void Modbus2_task(void* param_pV)
             waiting_B = false;
             mbcm_meterQuarantine(sentAtUs_S64, busReadyAtUs_S64);
         }
+
+        mbcm_queueMeterPairs(meters_astr);
 
         if (length_S32 >= 0 && !waiting_B && nowUs_S64 >= busReadyAtUs_S64 && nowUs_S64 >= nextSendUs_S64)
         {

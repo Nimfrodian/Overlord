@@ -1,11 +1,14 @@
 #include "canm.h"
 #include "rtdp.h"
 #include "mdll.h"
+#include <atomic>
 #include <cstring>
 
 using namespace rtdb;
 
 #define CANM_ti_ms_TASK_DELAY_FALLBACK_U32 ((tU32) 5)
+constexpr tU32 CANM_METER_QUEUE_CAPACITY_U32 = 32;
+constexpr tU32 CANM_METER_PAIRS_U32 = (RTDB_MBCM_X_SDM120MREADINGS_0_SIZE + 1) / 2;
 
 static_assert(CANM_MAX_PWR_METERS_U32 == RTDB_MBCM_SDM120M_METER_COUNT, "Power meters of CANM and the RTDB schema must match");
 static_assert(CANM_MAX_RELAY_BOARDS_U32 * 8 == RTDB_CANM_S_TXRELAYSTATES_SIZE, "Relay states of CANM and the RTDB schema must match");
@@ -19,6 +22,43 @@ tCANM_INITDATA_STR canm_x_config_str = {
 };
 
 tCANM_X_CANMSGDATA_STR canm_x_canMsgs_astr[NUM_OF_CAN_MSG];
+
+// Single producer: Modbus2_task; single consumer: canm_transceive_run_5ms.
+static tCANM_MSG canm_meterQueue_astr[CANM_METER_QUEUE_CAPACITY_U32];
+static std::atomic<tU32> canm_meterHead_U32{0};
+static std::atomic<tU32> canm_meterTail_U32{0};
+
+tB canm_queueMeterPair(tU8 Meter_U8, tU8 Pair_U8, tF32 First_F32, tF32 Second_F32)
+{
+    if (Meter_U8 >= CANM_MAX_PWR_METERS_U32 || Pair_U8 >= CANM_METER_PAIRS_U32)
+    {
+        errh_reportError(ERRH_WARNING, MODULE_CANM, Meter_U8, CANM_API_METER_TX_U32, CANM_ERR_METER_INDEX_U32);
+        return false;
+    }
+    const tU32 head_U32 = canm_meterHead_U32.load(std::memory_order_relaxed);
+    if (head_U32 - canm_meterTail_U32.load(std::memory_order_acquire) >= CANM_METER_QUEUE_CAPACITY_U32)
+    {
+        return false;
+    }
+
+    tCANM_MSG& msg_str = canm_meterQueue_astr[head_U32 % CANM_METER_QUEUE_CAPACITY_U32];
+    msg_str = {};
+    msg_str.identifier = 0x1F5 + Meter_U8 * CANM_METER_PAIRS_U32 + Pair_U8;
+    msg_str.data_length_code = 8;
+    tU32 values_aU32[2];
+    static_assert(sizeof(tF32) == sizeof(tU32), "Meter values require 32-bit floats");
+    std::memcpy(&values_aU32[0], &First_F32, sizeof(tU32));
+    std::memcpy(&values_aU32[1], &Second_F32, sizeof(tU32));
+    for (tU8 value_U8 = 0; value_U8 < 2; value_U8++)
+    {
+        for (tU8 byte_U8 = 0; byte_U8 < 4; byte_U8++)
+        {
+            msg_str.data[value_U8 * 4 + byte_U8] = (values_aU32[value_U8] >> (byte_U8 * 8)) & 0xFF;
+        }
+    }
+    canm_meterHead_U32.store(head_U32 + 1, std::memory_order_release);
+    return true;
+}
 
 void canm_init(tCANM_INITDATA_STR* CanmCfg)
 {
@@ -99,10 +139,8 @@ void canm_transceive_run_5ms(void)
     // (new) transmit
     {
         static uint32_t cntr_100ms = 0;  // counter for 100ms transmit
-        static uint32_t cntr_1000ms = 0; // counter for    1s transmit
         {
             cntr_100ms += canm_x_config_str.ti_ms_taskDelay_U32;
-            cntr_1000ms += canm_x_config_str.ti_ms_taskDelay_U32;
 
             if (100 <= cntr_100ms)
             {
@@ -163,45 +201,24 @@ void canm_transceive_run_5ms(void)
                 }
                 cntr_100ms = 0;
             }
-            if (1000 <= cntr_1000ms)
+            // A failed send remains at the head of the queue for the next run.
             {
-                // send 0x1F5 + id + varIndx message for power meter, one power meter's info per second
+                static tB sendFailed_B = false;
+                const tU32 tail_U32 = canm_meterTail_U32.load(std::memory_order_relaxed);
+                if (tail_U32 != canm_meterHead_U32.load(std::memory_order_acquire))
                 {
-                    tCANM_MSG canMsg_sdm120m[11] = {}; // 11 messages per power module
-                    static tU8 moduleIndx = 0;  // up to CANM_MAX_PWR_METERS_U32
-                    tF32 readings_aF32[RTDB_MBCM_X_SDM120MREADINGS_0_SIZE] = {};
-                    // TODO: only send readings with good quality
-                    rtdp_readArray<float>((rtdb_id_t) (RTDB_MBCM_X_SDM120MREADINGS_0 + moduleIndx), readings_aF32, RTDB_MBCM_X_SDM120MREADINGS_0_SIZE);
-                    for (tU8 i = 0; i < 11; i++)
+                    const tCANM_MSG& msg_str = canm_meterQueue_astr[tail_U32 % CANM_METER_QUEUE_CAPACITY_U32];
+                    if (NO_ERROR == canm_x_config_str.canm_send_callback(&msg_str))
                     {
-                        canMsg_sdm120m[i].identifier = 0x1F5 + i + moduleIndx * 11;
-                        canMsg_sdm120m[i].data_length_code = 8;
-
-                        tU32 data_0 = 0;    //  0 - 31 bits
-                        tU32 data_1 = 0;    // 32 - 63 bits
-                        memcpy(&data_0, &readings_aF32[(i * 2) + 0], sizeof(data_0));   // 0,2,4,6,8,10,12,14,16,18,20
-                        if (i < 10) // Skip last one as that would be index 21 - out of bounds
-                        {
-                            memcpy(&data_1, &readings_aF32[(i * 2) + 1], sizeof(data_1));   // 1,3,5,7,9,11,13,15,17,19
-                        }
-                        canMsg_sdm120m[i].data[0] = (data_0 >> 0) & 0xFF;
-                        canMsg_sdm120m[i].data[1] = (data_0 >> 8) & 0xFF;
-                        canMsg_sdm120m[i].data[2] = (data_0 >> 16) & 0xFF;
-                        canMsg_sdm120m[i].data[3] = (data_0 >> 24) & 0xFF;
-
-                        canMsg_sdm120m[i].data[4] = (data_1 >> 0) & 0xFF;
-                        canMsg_sdm120m[i].data[5] = (data_1 >> 8) & 0xFF;
-                        canMsg_sdm120m[i].data[6] = (data_1 >> 16) & 0xFF;
-                        canMsg_sdm120m[i].data[7] = (data_1 >> 24) & 0xFF;
-                        canm_x_config_str.canm_send_callback(&canMsg_sdm120m[i]);
+                        canm_meterTail_U32.store(tail_U32 + 1, std::memory_order_release);
+                        sendFailed_B = false;
                     }
-                    moduleIndx++;
-                    if (moduleIndx >= CANM_MAX_PWR_METERS_U32)
+                    else if (!sendFailed_B)
                     {
-                        moduleIndx = 0;
+                        errh_reportError(ERRH_WARNING, MODULE_CANM, msg_str.identifier, CANM_API_METER_TX_U32, CANM_ERR_METER_SEND_U32);
+                        sendFailed_B = true;
                     }
                 }
-                cntr_1000ms = 0;
             }
 
             // event based

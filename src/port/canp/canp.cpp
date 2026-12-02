@@ -70,7 +70,7 @@ tB canp_send(const tCANM_MSG *msg)
     hwMsg.reserved = 0;
 
     esp_err_t res = twai_transmit(&hwMsg, pdMS_TO_TICKS(100));
-    return (res == ESP_OK);
+    return (res == ESP_OK) ? NO_ERROR : ERROR;
 }
 
 tB canp_receive(tCANM_MSG *msg)

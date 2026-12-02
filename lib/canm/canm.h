@@ -7,6 +7,10 @@
 #include "vars.h"
 
 #define CANM_API_INIT_U32                  ((uint32_t) 1)
+#define CANM_API_METER_TX_U32              ((uint32_t) 2)
+#define CANM_ERR_METER_QUEUE_FULL_U32      ((uint32_t) 1)
+#define CANM_ERR_METER_SEND_U32            ((uint32_t) 2)
+#define CANM_ERR_METER_INDEX_U32           ((uint32_t) 3)
 
 #define CANM_MAX_RELAY_BOARDS_U32          ((uint32_t) 16)   ///< max number of relay boards. Id's 1-16
 #define CANM_MAX_PWR_METERS_U32            ((uint32_t) 20)   ///< max number of power meters. Id's 1-20
@@ -21,7 +25,7 @@ typedef struct
 typedef struct
 {
     uint32_t ti_ms_taskDelay_U32;   ///< time in ms between task executions
-    tB (*canm_send_callback)(const tCANM_MSG *msg);
+    tB (*canm_send_callback)(const tCANM_MSG *msg); // NO_ERROR on success
     tB (*canm_receive_callback)(tCANM_MSG *msg);
 } tCANM_INITDATA_STR;
 
@@ -101,3 +105,14 @@ void canm_x_clearFlagForCanMsgParse(tCANM_CANMSGINDX_E MsgIndx);
  * @return (void)
  */
 void canm_transceive_run_5ms(void);
+
+/**
+ * @brief Queue one completed meter pair for the CAN task. Only Modbus2_task may call this.
+ * @param Meter_U8 Meter index
+ * @param Pair_U8 Reading pair index
+ * @param First_F32 First reading
+ * @param Second_F32 Second reading
+ * @return true if queued; false if the queue is full or the indices are invalid.
+ *         The caller must retain and retry a pair when the queue is full.
+ */
+tB canm_queueMeterPair(tU8 Meter_U8, tU8 Pair_U8, tF32 First_F32, tF32 Second_F32);

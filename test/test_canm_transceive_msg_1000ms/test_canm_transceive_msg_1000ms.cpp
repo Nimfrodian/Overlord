@@ -1,167 +1,140 @@
 #include "test_helper.h"
-#include <unity.h>
 #include "canm.h"
-#include "rtdp.h"
-#include "mdll.h"
-#include <vector>
-#include <cstdio>
+#include "mbcm_meter.h"
 #include <cstring>
+#include <vector>
 
-using namespace std;
-using namespace rtdb;
-
-#define TEST_ti_ms_TOTAL_EXECUTION_TIME_U32 ((tU32) 5000000)
-
-static tU32 totalMsgsSent = 0;
-static vector<tCANM_MSG> messages = {};
+static std::vector<tCANM_MSG> meterMessages;
+static tB failSend_B = false;
+static tU32 meterAttempts_U32 = 0;
 
 static tB send(const tCANM_MSG* msg)
 {
-    messages.push_back(*msg);
-    totalMsgsSent++;
+    if (msg->identifier >= 0x1F5 && msg->identifier < 0x1F5 + CANM_MAX_PWR_METERS_U32 * 11)
+    {
+        meterAttempts_U32++;
+        if (failSend_B) return ERROR;
+        meterMessages.push_back(*msg);
+    }
     return NO_ERROR;
 }
 
-static tB receive(tCANM_MSG* msg) { return NO_ERROR; }
+static tB receive(tCANM_MSG*) { return ERROR; }
 
-static tS32 find_position_in_vector_for_message(tU32 msgId)
+static tF32 value(const tCANM_MSG& msg, tU8 index_U8)
 {
-    for (size_t i = 0; i < messages.size(); ++i)
+    tU32 bits_U32 = 0;
+    for (tU8 i_U8 = 0; i_U8 < 4; i_U8++)
     {
-        if (messages[i].identifier == msgId)
-            return static_cast<tS32>(i);
+        bits_U32 |= static_cast<tU32>(msg.data[index_U8 * 4 + i_U8]) << (8 * i_U8);
     }
-    return -1;
+    tF32 result_F32;
+    std::memcpy(&result_F32, &bits_U32, sizeof(result_F32));
+    return result_F32;
 }
 
-static tB message_should_be_present_at_time(tU32 time)
+static void test_fresh_pairs_and_unchanged_values()
 {
-    return (time > 0) && (time % 1000 == 0);
+    meterMessages.clear();
+    tMBCM_METER_STR meter;
+    meter.updateCanReading(0, 230.0f);
+    TEST_ASSERT_TRUE(meter.queueCanPairs(2, canm_queueMeterPair));
+    for (int i = 0; i < 201; i++) canm_transceive_run_5ms();
+    TEST_ASSERT_EQUAL_UINT32(0, meterMessages.size());
+
+    meter.updateCanReading(1, 2.5f);
+    TEST_ASSERT_TRUE(meter.queueCanPairs(2, canm_queueMeterPair));
+    canm_transceive_run_5ms();
+    TEST_ASSERT_EQUAL_UINT32(1, meterMessages.size());
+    TEST_ASSERT_EQUAL_HEX32(0x1F5 + 2 * 11, meterMessages[0].identifier);
+    TEST_ASSERT_EQUAL_UINT8(8, meterMessages[0].data_length_code);
+    TEST_ASSERT_EQUAL_FLOAT(230.0f, value(meterMessages[0], 0));
+    TEST_ASSERT_EQUAL_FLOAT(2.5f, value(meterMessages[0], 1));
+
+    meter.updateCanReading(1, 2.5f);
+    TEST_ASSERT_TRUE(meter.queueCanPairs(2, canm_queueMeterPair));
+    canm_transceive_run_5ms();
+    TEST_ASSERT_EQUAL_UINT32(1, meterMessages.size());
+    meter.updateCanReading(0, 230.0f);
+    TEST_ASSERT_TRUE(meter.queueCanPairs(2, canm_queueMeterPair));
+    canm_transceive_run_5ms();
+    TEST_ASSERT_EQUAL_UINT32(2, meterMessages.size());
+    TEST_ASSERT_EQUAL_FLOAT(230.0f, value(meterMessages[1], 0));
+    TEST_ASSERT_EQUAL_FLOAT(2.5f, value(meterMessages[1], 1));
 }
 
-static rtdb_id_t meter_id(tU32 moduleIndx)
+static void test_failure_resets_freshness_and_last_reading_is_single()
 {
-    return (rtdb_id_t) (RTDB_MBCM_X_SDM120MREADINGS_0 + moduleIndx);
+    meterMessages.clear();
+    tMBCM_METER_STR meter;
+    meter.updateCanReading(4, 12.0f);
+    meter.failed(0);
+    meter.updateCanReading(5, 13.0f);
+    TEST_ASSERT_TRUE(meter.queueCanPairs(19, canm_queueMeterPair));
+    canm_transceive_run_5ms();
+    TEST_ASSERT_EQUAL_UINT32(0, meterMessages.size());
+    meter.updateCanReading(4, 14.0f);
+    meter.updateCanReading(20, 42.0f);
+    TEST_ASSERT_TRUE(meter.queueCanPairs(19, canm_queueMeterPair));
+    canm_transceive_run_5ms();
+    canm_transceive_run_5ms();
+    TEST_ASSERT_EQUAL_UINT32(2, meterMessages.size());
+    TEST_ASSERT_EQUAL_HEX32(0x1F5 + 19 * 11 + 2, meterMessages[0].identifier);
+    TEST_ASSERT_EQUAL_FLOAT(14.0f, value(meterMessages[0], 0));
+    TEST_ASSERT_EQUAL_FLOAT(13.0f, value(meterMessages[0], 1));
+    TEST_ASSERT_EQUAL_HEX32(0x1F5 + 19 * 11 + 10, meterMessages[1].identifier);
+    TEST_ASSERT_EQUAL_FLOAT(42.0f, value(meterMessages[1], 0));
+    TEST_ASSERT_EQUAL_FLOAT(0.0f, value(meterMessages[1], 1));
 }
 
-static void prepare_data_for_message(tU32 id)
+static void test_retry_and_queue_backpressure()
 {
-    tU32 moduleIndx = (id - 0x1F5) / 11;
-    tU32 msgIndx = (id - 0x1F5) % 11;
+    meterMessages.clear();
+    meterAttempts_U32 = 0;
+    tMBCM_METER_STR meter;
+    meter.updateCanReading(0, 1.0f);
+    meter.updateCanReading(1, 2.0f);
+    TEST_ASSERT_TRUE(meter.queueCanPairs(0, canm_queueMeterPair));
+    failSend_B = true;
+    canm_transceive_run_5ms();
+    canm_transceive_run_5ms();
+    TEST_ASSERT_EQUAL_UINT32(2, meterAttempts_U32);
+    TEST_ASSERT_EQUAL_UINT32(0, meterMessages.size());
+    TEST_ASSERT_EQUAL_UINT32(1, test_errh_getReportCount());
+    TEST_ASSERT_EQUAL_UINT32(CANM_ERR_METER_SEND_U32, test_errh_getReport(0).errorId_U32);
+    failSend_B = false;
+    canm_transceive_run_5ms();
+    TEST_ASSERT_EQUAL_UINT32(1, meterMessages.size());
+    TEST_ASSERT_EQUAL_FLOAT(1.0f, value(meterMessages[0], 0));
+    TEST_ASSERT_EQUAL_FLOAT(2.0f, value(meterMessages[0], 1));
 
-    tF32 currVal1 = rtdp_read<float>(meter_id(moduleIndx), (msgIndx * 2) + 0);
-    currVal1 += id + moduleIndx + msgIndx;
-    rtdp_write<float>(meter_id(moduleIndx), currVal1, (msgIndx * 2) + 0);
-    if (msgIndx < 10)
-    {
-        tF32 currVal2 = rtdp_read<float>(meter_id(moduleIndx), (msgIndx * 2) + 1);
-        currVal2 += id + moduleIndx + msgIndx;
-        rtdp_write<float>(meter_id(moduleIndx), currVal2, (msgIndx * 2) + 1);
-    }
-}
-
-static tF32 reencode_first_var_from_message_to_float(tU32 id)
-{
-    tS32 msgPos = find_position_in_vector_for_message(id);
-    tU32 raw = (messages[msgPos].data[0] << 0) | (messages[msgPos].data[1] << 8) | (messages[msgPos].data[2] << 16) | (messages[msgPos].data[3] << 24);
-    tF32 reencoded = 0.0f;
-    memcpy(&reencoded, &raw, sizeof(reencoded));
-    return reencoded;
-}
-
-static tF32 reencode_second_var_from_message_to_float(tU32 id)
-{
-    tS32 msgPos = find_position_in_vector_for_message(id);
-    tU32 raw = (messages[msgPos].data[4] << 0) | (messages[msgPos].data[5] << 8) | (messages[msgPos].data[6] << 16) | (messages[msgPos].data[7] << 24);
-    tF32 reencoded = 0.0f;
-    memcpy(&reencoded, &raw, sizeof(reencoded));
-    return reencoded;
-}
-
-static void verify_content_of_message(tU32 id)
-{
-    tU32 moduleIndx = (id - 0x1F5) / 11;
-    tU32 msgIndx = (id - 0x1F5) % 11;
-
-    tF32 expected1 = rtdp_read<float>(meter_id(moduleIndx), (msgIndx * 2) + 0);
-    tF32 actual1 = reencode_first_var_from_message_to_float(id);
-    UNITY_TEST_ASSERT_EQUAL_FLOAT(expected1, actual1, __LINE__, "Message var 1 was not decoded correctly!");
-
-    if (msgIndx < 10)
-    {
-        tF32 expected2 = rtdp_read<float>(meter_id(moduleIndx), (msgIndx * 2) + 1);
-        tF32 actual2 = reencode_second_var_from_message_to_float(id);
-        UNITY_TEST_ASSERT_EQUAL_FLOAT(expected2, actual2, __LINE__, "Message var 2 was not decoded correctly!");
-    }
-}
-
-static void verify_message_with_id_at_time(tU32 id, tU32 time)
-{
-    tS32 msgPos = find_position_in_vector_for_message(id);
-    if (message_should_be_present_at_time(time))
-    {
-        UNITY_TEST_ASSERT(msgPos >= 0, __LINE__, errorline("Message 0x%x was not present at time %d!", id, time));
-        verify_content_of_message(id);
-    }
-    else
-    {
-        UNITY_TEST_ASSERT_EQUAL_INT32(-1, msgPos, __LINE__, errorline("Message 0x%x was present at time %d!", id, time));
-    }
-}
-
-static void check_1000ms_msg()
-{
-    tU32 ti_ms_executionTime_U32 = 0;
-
-    while (ti_ms_executionTime_U32 <= TEST_ti_ms_TOTAL_EXECUTION_TIME_U32)
-    {
-        ti_ms_executionTime_U32 += TEST_ti_ms_MAIN_FUNC_CYCLE_TIME_U32;
-        static tU32 moduleIndx = 0;
-
-        if (ti_ms_executionTime_U32 % 1000 == 0)
-        {
-            for (tU32 id = 0x1F5 + moduleIndx * 11; id < (0x1F5 + moduleIndx * 11 + 11); id++)
-            {
-                prepare_data_for_message(id);
-            }
-        }
-
-        canm_transceive_run_5ms();
-
-        for (tU32 id = 0x1F5 + moduleIndx * 11; id < (0x1F5 + moduleIndx * 11 + 11); id++)
-        {
-            verify_message_with_id_at_time(id, ti_ms_executionTime_U32);
-        }
-
-        if (ti_ms_executionTime_U32 % 1000 == 0)
-        {
-            moduleIndx++;
-            if (moduleIndx >= CANM_MAX_PWR_METERS_U32)
-            {
-                moduleIndx = 0;
-            }
-        }
-
-        messages.clear();
-    }
-
-    test_errh_isLastErrorAsExpected(noErrorCode);
+    for (int i = 0; i < 32; i++) TEST_ASSERT_TRUE(canm_queueMeterPair(0, 0, static_cast<tF32>(i), 0.0f));
+    meter.updateCanReading(0, 3.0f);
+    meter.updateCanReading(1, 4.0f);
+    TEST_ASSERT_FALSE(meter.queueCanPairs(1, canm_queueMeterPair));
+    TEST_ASSERT_TRUE(meter.canPairReady(0));
+    meter.updateCanReading(0, 5.0f);
+    canm_transceive_run_5ms();
+    TEST_ASSERT_TRUE(meter.queueCanPairs(1, canm_queueMeterPair));
+    TEST_ASSERT_FALSE(meter.canPairReady(0));
+    for (int i = 0; i < 32; i++) canm_transceive_run_5ms();
+    TEST_ASSERT_EQUAL_UINT32(34, meterMessages.size());
+    TEST_ASSERT_EQUAL_HEX32(0x1F5 + 11, meterMessages.back().identifier);
+    TEST_ASSERT_EQUAL_FLOAT(5.0f, value(meterMessages.back(), 0));
+    TEST_ASSERT_EQUAL_FLOAT(4.0f, value(meterMessages.back(), 1));
 }
 
 int main(int argc, char** argv)
 {
     UNITY_BEGIN();
-
-    tCANM_INITDATA_STR canmInitCfg_str = {
+    tCANM_INITDATA_STR config = {
         .ti_ms_taskDelay_U32 = TEST_ti_ms_MAIN_FUNC_CYCLE_TIME_U32,
         .canm_send_callback = send,
         .canm_receive_callback = receive,
     };
-
-    canm_init(&canmInitCfg_str);
-
-    RUN_TEST(check_1000ms_msg);
-
-    UNITY_END();
-    return 0;
+    canm_init(&config);
+    RUN_TEST(test_fresh_pairs_and_unchanged_values);
+    RUN_TEST(test_failure_resets_freshness_and_last_reading_is_single);
+    RUN_TEST(test_retry_and_queue_backpressure);
+    return UNITY_END();
 }
