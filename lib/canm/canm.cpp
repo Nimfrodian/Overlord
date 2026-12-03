@@ -32,7 +32,7 @@ tB canm_queueMeterPair(tU8 Meter_U8, tU8 Pair_U8, tF32 First_F32, tF32 Second_F3
 {
     if (Meter_U8 >= CANM_MAX_PWR_METERS_U32 || Pair_U8 >= CANM_METER_PAIRS_U32)
     {
-        errh_reportError(ERRH_WARNING, MODULE_CANM, Meter_U8, CANM_API_METER_TX_U32, CANM_ERR_METER_INDEX_U32);
+        errh_reportError(ERRH_WARNING, MODULE_CANM, Meter_U8, CANM_API_METER_TX_U32, ERRID_CANM_METER_TX_METER_INDEX);
         return false;
     }
     const tU32 head_U32 = canm_meterHead_U32.load(std::memory_order_relaxed);
@@ -64,11 +64,11 @@ void canm_init(tCANM_INITDATA_STR* CanmCfg)
 {
     if (true == canm_s_moduleInit_tB)
     {
-        errh_reportError(ERRH_NOTIF, MODULE_CANM, 0, CANM_API_INIT_U32, ERRH_MODULE_ALREADY_INIT);
+        errh_reportError(ERRH_NOTIF, MODULE_CANM, 0, CANM_API_INIT_U32, ERRID_CANM_INIT_ERRH_MODULE_ALREADY_INIT);
     }
     else if (NULL == CanmCfg)
     {
-        errh_reportError(ERRH_ERROR_CRITICAL, MODULE_CANM, 0, CANM_API_INIT_U32, ERRH_POINTER_IS_NULL);
+        errh_reportError(ERRH_ERROR_CRITICAL, MODULE_CANM, 0, CANM_API_INIT_U32, ERRID_CANM_INIT_ERRH_POINTER_IS_NULL);
     }
     else
     {
@@ -114,6 +114,26 @@ static void canm_saveMsg(tCANM_CANMSGINDX_E MsgIndx_E, tCANM_MSG* SourceMsg_pstr
 
 void canm_transceive_run_5ms(void)
 {
+    tERRH_CANEVENT_STR error_str;
+    if (errh_canPeek(error_str))
+    {
+        tCANM_MSG message_str = {};
+        message_str.identifier = ERRH_CAN_ID_U32;
+        message_str.data_length_code = 8;
+        message_str.data[0] = error_str.moduleId_U8;
+        message_str.data[1] = error_str.severity_U8;
+        message_str.data[2] = error_str.errorId_U16 & 0xFF;
+        message_str.data[3] = error_str.errorId_U16 >> 8;
+        for (tU8 i_U8 = 0; i_U8 < 4; i_U8++)
+        {
+            message_str.data[4 + i_U8] = (error_str.instanceId_U32 >> (8 * i_U8)) & 0xFF;
+        }
+        if (NO_ERROR == canm_x_config_str.canm_send_callback(&message_str))
+        {
+            errh_canPop(error_str);
+        }
+    }
+
     // transmit
     {
         // TODO: update
@@ -215,7 +235,7 @@ void canm_transceive_run_5ms(void)
                     }
                     else if (!sendFailed_B)
                     {
-                        errh_reportError(ERRH_WARNING, MODULE_CANM, msg_str.identifier, CANM_API_METER_TX_U32, CANM_ERR_METER_SEND_U32);
+                        errh_reportError(ERRH_WARNING, MODULE_CANM, msg_str.identifier, CANM_API_METER_TX_U32, ERRID_CANM_METER_TX_METER_SEND);
                         sendFailed_B = true;
                     }
                 }

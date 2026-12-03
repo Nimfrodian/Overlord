@@ -23,7 +23,6 @@ tERRH_ERRORDATA_STR noErrorCode =
         .second_U8 = 0,
     },
     .ti_us_timestamp = 0,
-    .s_sentOnCan_U8 = 0,
     .count_U8 = 0,
 };
 
@@ -56,7 +55,6 @@ static void testErrhCallback(tERRH_ERRORTYPE_E ErrorLvl, uint32_t ModuleId, uint
     lastErrorCode.errorLvl = ErrorLvl;
     lastErrorCode.ti_globalTime = helper_ti_readCurrentGlobalTimeCallback_S64();
     lastErrorCode.ti_us_timestamp = helper_ti_us_readSystemTimeCallback_S64();
-    lastErrorCode.s_sentOnCan_U8 = 1;
     lastErrorCode.count_U8 = 1;
 
     if (TEST_NR_MAX_REPORTS_U32 > reportCount_U32)

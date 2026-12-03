@@ -25,7 +25,7 @@ void test_canm_init_reinit(void)
         .moduleId = MODULE_CANM,
         .instanceId = 0,
         .apiId = CANM_API_INIT_U32,
-        .errorId = ERRH_MODULE_ALREADY_INIT,
+        .errorId = ERRID_CANM_INIT_ERRH_MODULE_ALREADY_INIT,
         .errorLvl = ERRH_NOTIF,
     };
     test_errh_isLastErrorAsExpected(expectedError);

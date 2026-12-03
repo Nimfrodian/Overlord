@@ -164,7 +164,7 @@ static void test_init_twice_and_without_configuration_are_reported()
     TEST_ASSERT_EQUAL_UINT32(1, test_errh_getReportCount());
     TEST_ASSERT_EQUAL(ERRH_NOTIF, test_errh_getReport(0).level_E);
     TEST_ASSERT_EQUAL_UINT32(MODULE_DIMH, test_errh_getReport(0).moduleId_U32);
-    TEST_ASSERT_EQUAL_UINT32(ERRH_MODULE_ALREADY_INIT, test_errh_getReport(0).errorId_U32);
+    TEST_ASSERT_EQUAL_UINT32(ERRID_DIMH_INIT_ERRH_MODULE_ALREADY_INIT, test_errh_getReport(0).errorId_U32);
 }
 
 int main(int argc, char** argv)

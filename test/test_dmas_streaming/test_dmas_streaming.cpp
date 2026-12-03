@@ -296,7 +296,7 @@ static void test_responses_that_do_not_fit_are_dropped_and_reported()
     tTEST_ERRHREPORT_STR report_str = test_errh_getReport(0);
     TEST_ASSERT_EQUAL_UINT32(2, test_errh_getReportCount());
     TEST_ASSERT_EQUAL(ERRH_WARNING, report_str.level_E);
-    TEST_ASSERT_EQUAL_UINT32(DMAS_ERR_RESPONSE_QUEUE_FULL_U32, report_str.errorId_U32);
+    TEST_ASSERT_EQUAL_UINT32(ERRID_DMAS_RUN_RESPONSE_QUEUE_FULL, report_str.errorId_U32);
 
     // the oldest responses are kept, in order
     for (tU8 i_U8 = 0; i_U8 < DMAS_NUM_OF_RESPONSES_U8; i_U8++)

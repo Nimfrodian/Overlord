@@ -139,7 +139,9 @@ static void test_one_dimmer_value_out_of_range_does_not_drop_the_others()
         TEST_ASSERT_EQUAL_UINT16(values[i], rtdp_read<uint16_t>(RTDB_CANM_X_RXACTDIMMVAL, i));
     }
     TEST_ASSERT_EQUAL(ERRH_WARNING, test_errh_getReport(0).level_E);
-    TEST_ASSERT_EQUAL_UINT32(RTDB_ERR_VALUE_OUT_OF_RANGE, test_errh_getReport(0).errorId_U32);
+    TEST_ASSERT_EQUAL_UINT32(ERRID_RTDB_LIBRARY_BASE +
+                             (RTDP_API_RTDB_SETVAR_U32 - RTDP_API_RTDB_UNKNOWN_U32) * RTDP_DIAG_ERROR_STRIDE_U32 +
+                             RTDB_ERR_VALUE_OUT_OF_RANGE, test_errh_getReport(0).errorId_U32);
 }
 
 static void test_dmas_command_ids_are_passed_on_to_dmas()

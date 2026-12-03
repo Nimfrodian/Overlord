@@ -1,20 +1,38 @@
 #include "main.h"
 #include "rtos_delay.h"
+#include "stled.h"
 
 // Firmware version 2.xx.yy
 
+static void main_updateStatusLeds(tB Starting_tB)
+{
+    tSTLED_OUTPUTS_STR outputs_str = stled_getOutputs(
+        Starting_tB, errh_readLatchedSeverity(), (uint64_t) tmra_ti_us_getCurrentTime_S64());
+
+    pina_setGpioLevel(PINA_LED_STATUS_GREEN, outputs_str.green_tB);
+    pina_setGpioLevel(PINA_LED_STATUS_YELLOW, outputs_str.yellow_tB);
+    pina_setGpioLevel(PINA_LED_STATUS_RED, outputs_str.red_tB);
+}
+
 extern "C" void app_main(void)
 {
+    pina_setGpioAsOutput(PINA_LED_STATUS_GREEN);
+    pina_setGpioAsOutput(PINA_LED_STATUS_YELLOW);
+    pina_setGpioAsOutput(PINA_LED_STATUS_RED);
+    main_updateStatusLeds(true);
+
     {
         tTMRA_INITDATA_STR TmraCfg =
         {};
         tmra_init(&TmraCfg);
+        main_updateStatusLeds(true);
 
         tTIMH_INITDATA_STR timh_cfgData_str =
         {
             .timh_ti_us_sysTimeFunc_pfS64 = &tmra_ti_us_getCurrentTime_S64,
         };
         timh_init(&timh_cfgData_str);
+        main_updateStatusLeds(true);
 
         tERRH_INITDATA_STR ErrhCfg =
         {
@@ -23,10 +41,12 @@ extern "C" void app_main(void)
             .reportErrorCallback = ERRH_INTERNAL_CALLBACK,
         };
         errh_init(&ErrhCfg);
+        main_updateStatusLeds(true);
 
         tSERA_INITDATA_STR SeraCfg =
         {};
         sera_init(&SeraCfg);
+        main_updateStatusLeds(true);
         sera_print("SERA module initialized\n");
 
         tNVSM_INITDATA_STR NvsmCfg =
@@ -34,6 +54,7 @@ extern "C" void app_main(void)
             .ti_ms_taskDelay_U32 = MAIN_TI_ms_TASK_DELAY_U32, // executed in main task
         };
         nvsm_init(&NvsmCfg);
+        main_updateStatusLeds(true);
         sera_print("NVSM module initialized\n");
 
         tCANP_INITDATA_STR CanpCfg =
@@ -41,43 +62,45 @@ extern "C" void app_main(void)
             .ti_ms_taskDelay_U32 = MAIN_TI_ms_TASK_DELAY_U32, // executed in main task
         };
         canp_init(&CanpCfg);
+        main_updateStatusLeds(true);
 
         rtdp_esp_init();
+        main_updateStatusLeds(true);
         sera_print("RTDB module initialized\n");
 
         tDMAS_INITDATA_STR DmasCfg =
         {};
         dmas_init(&DmasCfg);
+        main_updateStatusLeds(true);
         sera_print("DMAS module initialized\n");
 
         tDIOM_INITDATA_STR DiomCfg =
         {};
         diom_init(&DiomCfg);
+        main_updateStatusLeds(true);
         sera_print("DIOM module initialized\n");
 
         tMBCM_INITDATA_STR MbcmCfg =
         {};
         mbcm_init(&MbcmCfg);
+        main_updateStatusLeds(true);
         sera_print("MBCM module initialized\n");
 
         tDIMH_INITDATA_STR DimhCfg =
         {};
         dimh_init(&DimhCfg);
+        main_updateStatusLeds(true);
         sera_print("DIMH module initialized\n");
 
         sera_print("Initialization time: %lli us\n", timh_ti_us_readSystemTime_S64());
     }
 
-    pina_setGpioAsOutput(PINA_LED_0);
-    pina_setGpioAsOutput(PINA_LED_1);
-    pina_setGpioAsOutput(PINA_LED_2);
-
-    sera_print("Setting init complete LED ON\n");
-    pina_setGpioLevel(PINA_LED_0, 1);
+    main_updateStatusLeds(false);
 
     // Main loop
     while(1)
     {
+        main_updateStatusLeds(false);
         //rework from here
         {
             tCANM_X_CANMSGDATA_STR* rxDataPtr = canm_pstr_readCanMsgData(CAN_DMAS_COMMAND_MESSAGE);
@@ -113,37 +136,6 @@ extern "C" void app_main(void)
                 }
             }
         }
-
-        // 100ms tasks
-        static uint32_t counter = 0;
-        if (counter > 100)
-        {
-            counter = 0;
-            tCANM_X_CANMSGDATA_STR* errh_canMsg0_pstr = canm_pstr_readCanMsgData(CAN_ERROR_MESSAGE0);
-            tCANM_X_CANMSGDATA_STR* errh_canMsg1_pstr = canm_pstr_readCanMsgData(CAN_ERROR_MESSAGE1);
-            tCANM_X_CANMSGDATA_STR* errh_canMsg2_pstr = canm_pstr_readCanMsgData(CAN_ERROR_MESSAGE2);
-            tCANM_X_CANMSGDATA_STR* errh_canMsg3_pstr = canm_pstr_readCanMsgData(CAN_ERROR_MESSAGE3);
-
-            errh_canMsg0_pstr->canMsg_str.identifier = 0x50;
-            errh_canMsg1_pstr->canMsg_str.identifier = 0x51;
-            errh_canMsg2_pstr->canMsg_str.identifier = 0x52;
-            errh_canMsg3_pstr->canMsg_str.identifier = 0x53;
-
-            uint8_t* canData_aU8[4] = {errh_canMsg0_pstr->canMsg_str.data,
-                                    errh_canMsg1_pstr->canMsg_str.data,
-                                    errh_canMsg2_pstr->canMsg_str.data,
-                                    errh_canMsg3_pstr->canMsg_str.data,
-                                    };
-
-            if (true == errh_canMsgCompose_100ms(canData_aU8))
-            {
-                canm_x_flagCanMsgForTx(CAN_ERROR_MESSAGE0);
-                canm_x_flagCanMsgForTx(CAN_ERROR_MESSAGE1);
-                canm_x_flagCanMsgForTx(CAN_ERROR_MESSAGE2);
-                canm_x_flagCanMsgForTx(CAN_ERROR_MESSAGE3);
-            }
-        }
-        counter += MAIN_TI_ms_TASK_DELAY_U32;
 
         canm_transceive_run_5ms();
 

@@ -70,6 +70,85 @@ class RepositoryDbcTest(unittest.TestCase):
         self.assertEqual(0, code, out + err)
 
 
+class ErrorDbcTest(unittest.TestCase):
+    def test_error_values_map_to_exact_sites_and_rtdb_formula(self):
+        can_id, modules, grouped, severity = dbc_gen.load_error_model()
+        text = dbc_gen.update_error_dbc(read(dbc_gen.DEFAULT_DBC), (can_id, modules, grouped, severity))
+        self.assertIn("BO_ 96 Overlord_Error: 8", text)
+        self.assertIn("SG_ ERRH_module M : 0|8@1+", text)
+        self.assertIn("SG_ ERRH_error_MBCM m%d : 16|16@1+" % modules["MODULE_MBCM"], text)
+        entries = grouped["MODULE_MBCM"]
+        first = next(label for _, label in entries if label.startswith("ERRID_MBCM_MB1_RUN_RELAY_UART "))
+        second = next(label for _, label in entries if label.startswith("ERRID_MBCM_MB1_RUN_RELAY_UART_2 "))
+        self.assertNotEqual(first.split()[-1], second.split()[-1])
+        for label in (first, second):
+            path, line = label.split()[-1].rsplit(":", 1)
+            self.assertIn(label.split()[0], read(os.path.join(dbc_gen.REPO_DIR, path)).splitlines()[int(line) - 1])
+        rtdp = dbc_gen.read_file(os.path.join(dbc_gen.REPO_DIR, "lib", "rtdp", "rtdp.h"))
+        types = dbc_gen.read_file(dbc_gen.DEFAULT_RTDB_TYPES)
+        api = dbc_gen.parse_define(rtdp, "RTDP_API_RTDB_GETVAR_U32", "rtdp.h")
+        base_api = dbc_gen.parse_define(rtdp, "RTDP_API_RTDB_UNKNOWN_U32", "rtdp.h")
+        stride = dbc_gen.parse_define(rtdp, "RTDP_DIAG_ERROR_STRIDE_U32", "rtdp.h")
+        error = dict(dbc_gen.parse_enum(types, "rtdb_error_t", "rtdb_types.h"))["RTDB_ERR_CRC_MISMATCH"]
+        expected = 256 + (api - base_api) * stride + error
+        self.assertTrue(any(value == expected and "RTDP_API_RTDB_GETVAR_U32 RTDB_ERR_CRC_MISMATCH" in label
+                            for value, label in grouped["MODULE_RTDB"]))
+        self.assertEqual(text, dbc_gen.update_error_dbc(text, (can_id, modules, grouped, severity)))
+
+    def test_parser_ignores_comments_and_strings(self):
+        text = '''const char* s = "http://host/errh_reportError(1,2,3,4,5)";
+// errh_reportError(1,2,3,4,5);
+errh_reportError(ERRH_WARNING, MODULE_MBCM, 0, 0, ERRID_MBCM_MB1_RUN_RELAY_UART);
+'''
+        calls = list(dbc_gen.report_calls(text, "fixture.cpp"))
+        self.assertEqual(1, len(calls))
+        self.assertEqual(3, calls[0][1])
+
+    def test_collision_with_existing_can_message_is_rejected(self):
+        model = dbc_gen.load_error_model()
+        with self.assertRaisesRegex(dbc_gen.SchemaError, "CAN ID"):
+            dbc_gen.update_error_dbc("BO_ 96 Other: 8 Node\n", model)
+
+    def test_reused_id_and_unsupported_expression_are_rejected(self):
+        with tempfile.TemporaryDirectory() as root:
+            for folder in ("src", "lib", "include", os.path.join("components", "rtdb", "include")):
+                shutil.copytree(os.path.join(dbc_gen.REPO_DIR, folder), os.path.join(root, folder))
+            path = os.path.join(root, "lib", "canm", "canm.cpp")
+            original = read(path)
+            first = "ERRID_CANM_INIT_ERRH_MODULE_ALREADY_INIT"
+            second = "ERRID_CANM_INIT_ERRH_POINTER_IS_NULL"
+            write(path, original.replace(second, first))
+            with self.assertRaisesRegex(dbc_gen.SchemaError, "reused"):
+                dbc_gen.load_error_model(root)
+            write(path, original.replace(second, second + " + 1"))
+            with self.assertRaisesRegex(dbc_gen.SchemaError, "unsupported error ID expression"):
+                dbc_gen.load_error_model(root)
+            write(path, original)
+            ids = os.path.join(root, "lib", "canm", "canm.h")
+            text = read(ids)
+            write(ids, text.replace("#define " + second, "#define " + second + "_OTHER", 1) +
+                  "\n#define " + second + " (3)\n")
+            with self.assertRaisesRegex(dbc_gen.SchemaError, "explicit decimal"):
+                dbc_gen.load_error_model(root)
+            write(ids, re.sub(r"(#define ERRID_CANM_INIT_ERRH_POINTER_IS_NULL)\s+3",
+                              r"\g<1> 2", text, count=1))
+            with self.assertRaisesRegex(dbc_gen.SchemaError, "duplicate or invalid"):
+                dbc_gen.load_error_model(root)
+            write(ids, text)
+            other_header = os.path.join(root, "include", "diom.h")
+            other_text = read(other_header)
+            write(other_header, other_text + "\n#define ERRID_CANM_OTHER_SITE 3 // duplicate value\n")
+            with self.assertRaisesRegex(dbc_gen.SchemaError, "duplicate or invalid"):
+                dbc_gen.load_error_model(root)
+            write(other_header, other_text)
+            path = os.path.join(root, "lib", "rtdp", "rtdp.cpp")
+            text = read(path)
+            write(path, text.replace("RTDP_DIAG_ERROR_STRIDE_U32 + Error_E",
+                                     "RTDP_DIAG_ERROR_STRIDE_U32 + Error_E + 1"))
+            with self.assertRaisesRegex(dbc_gen.SchemaError, "mapping does not match"):
+                dbc_gen.load_error_model(root)
+
+
 class GenerationTest(unittest.TestCase):
     def setUp(self):
         self.model = dbc_gen.load_model(dbc_gen.DEFAULT_SCHEMA, dbc_gen.DEFAULT_DMAS, dbc_gen.DEFAULT_RTDB_TYPES)
@@ -81,12 +160,17 @@ class GenerationTest(unittest.TestCase):
 
     def test_result_does_not_depend_on_what_dmas_looked_like_before(self):
         generated = dbc_gen.update_dbc(self.dbc, self.model)
-        without_dmas = [line for line in generated.split("\n") if not re.search(r"DMAS_", line)]
+        without_dmas = [line for line in generated.split("\n")
+                        if not (re.match(r"[ \t]+SG_ DMAS_", line) or is_dmas_line(line, self.model_ids()))]
         # also takes away the messages' signals and comments, what is left must still be extended to the same result
         stripped = "\n".join(without_dmas)
         regenerated = dbc_gen.update_dbc(stripped, self.model)
         self.assertEqual(sorted(l for l in generated.split("\n") if l.strip()), sorted(l for l in regenerated.split("\n") if l.strip()))
         self.assertEqual(regenerated, dbc_gen.update_dbc(regenerated, self.model))
+
+    def model_ids(self):
+        return {self.model.cmd_base + value for _, value in self.model.types} | {
+            self.model.res_base + value for _, value in self.model.types}
 
     def test_everything_that_is_not_dmas_is_kept_in_order(self):
         generated = dbc_gen.update_dbc(self.dbc, self.model)

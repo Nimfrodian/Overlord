@@ -101,7 +101,7 @@ static void test_retry_and_queue_backpressure()
     TEST_ASSERT_EQUAL_UINT32(2, meterAttempts_U32);
     TEST_ASSERT_EQUAL_UINT32(0, meterMessages.size());
     TEST_ASSERT_EQUAL_UINT32(1, test_errh_getReportCount());
-    TEST_ASSERT_EQUAL_UINT32(CANM_ERR_METER_SEND_U32, test_errh_getReport(0).errorId_U32);
+    TEST_ASSERT_EQUAL_UINT32(ERRID_CANM_METER_TX_METER_SEND, test_errh_getReport(0).errorId_U32);
     failSend_B = false;
     canm_transceive_run_5ms();
     TEST_ASSERT_EQUAL_UINT32(1, meterMessages.size());

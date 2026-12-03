@@ -11,6 +11,11 @@
 #define DIOM_API_INIT_U32                  ((uint32_t) 1)
 #define DIOM_ERR_TASK_CREATE_U32           ((uint32_t) 1)
 
+// Stable diagnostic IDs; never reuse an assigned value.
+#define ERRID_DIOM_INIT_ERRH_MODULE_ALREADY_INIT 1 // DIOM_API_INIT_U32 ERRH_MODULE_ALREADY_INIT
+#define ERRID_DIOM_INIT_ERRH_POINTER_IS_NULL     2 // DIOM_API_INIT_U32 ERRH_POINTER_IS_NULL
+#define ERRID_DIOM_INIT_TASK_CREATE              3 // DIOM_API_INIT_U32 DIOM_ERR_TASK_CREATE_U32
+
 #define DIOM_NUM_OF_MUX_U32         ((uint32_t) 4)   ///< number of multiplexors
 #define DIOM_NUM_OF_MUX_INPUTS_U32  ((uint32_t) 8)   ///< number of inputs per multiplexor
 

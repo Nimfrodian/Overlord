@@ -15,6 +15,15 @@
 #define ERRH_ERR_READ_INDEX_OUT_OF_BOUNDS_U32   ((uint32_t) 1)
 #define ERRH_ERR_ACCESS_NULL_PTR_U32            ((uint32_t) 2)
 
+// Stable diagnostic IDs; never reuse an assigned value.
+#define ERRID_ERRH_READ_ERROR_READ_INDEX_OUT_OF_BOUNDS 1 // ERRH_API_READ_ERROR_U32 ERRH_ERR_READ_INDEX_OUT_OF_BOUNDS_U32
+#define ERRID_ERRH_INIT_ERRH_MODULE_ALREADY_INIT       2 // ERRH_API_INIT_U32 ERRH_MODULE_ALREADY_INIT
+#define ERRID_ERRH_INIT_NULL_CONFIG                    3 // ERRH_API_INIT_U32 ERRH_POINTER_IS_NULL
+#define ERRID_ERRH_CAN_INVALID_EVENT               65533 // ERRH_API_CAN_COMPOSE_U32 CAN_INVALID_EVENT
+#define ERRID_ERRH_CAN_QUEUE_OVERFLOW              65534 // ERRH_API_CAN_COMPOSE_U32 CAN_QUEUE_OVERFLOW
+
+#define ERRH_CAN_ID_U32                          ((uint32_t) 0x60)
+#define ERRH_CAN_QUEUE_CAPACITY_U32              ((uint32_t) 64)
 
 
 #define ERRH_NR_ERROR_BUFFER_SIZE_U32 ((uint32_t) 64)   ///< number of spots for errors. First come first served. Should be large enough for all errors
@@ -50,9 +59,16 @@ typedef struct
     tERRH_ERRORTYPE_E errorLvl : 8;     ///< Level of severity
     tVARS_TIMEDATA_STR ti_globalTime;   ///< Actual world time at error event
     int64_t ti_us_timestamp;            ///< timestamp of error in us from program start
-    uint8_t s_sentOnCan_U8;             ///< true if error was already broadcasted on CAN since last change
     uint8_t count_U8;                   ///< number of times this error has been triggered. Caps at 255
 } tERRH_ERRORDATA_STR;
+
+typedef struct
+{
+    uint8_t moduleId_U8;
+    uint8_t severity_U8;
+    uint16_t errorId_U16;
+    uint32_t instanceId_U32;
+} tERRH_CANEVENT_STR;
 
 typedef struct
 {
@@ -101,15 +117,19 @@ tERRH_ERRORDATA_STR errh_readError(uint32_t ErrorIndx);
 uint32_t errh_readReportedErrorCount(void);
 
 /**
+ * @brief Highest warning or error reported since boot, or ERRH_NOTIF if none.
+ * Clearing the error history does not reset this latch.
+ */
+tERRH_ERRORTYPE_E errh_readLatchedSeverity(void);
+
+/**
  * @brief Function clears error counting
  * @param
  * @return (void)
  */
 void errh_clearErrorCount(void);
 
-/**
- * @brief Function fills out 4 CAN messages with a single error data
- * @param DataPtr_MpU8 a matrix of 4 pointers to 8 bytes of memory for 4 64bit CAN messages
- * @return (void)
- */
-tB errh_canMsgCompose_100ms(uint8_t** DataPtr_MpU8);
+/// Single CAN consumer: pop exactly the event last peeked, only after the driver accepts it.
+/// Loss notifications can be interleaved with queued occurrences.
+tB errh_canPeek(tERRH_CANEVENT_STR& Event_str);
+void errh_canPop(const tERRH_CANEVENT_STR& Event_str);

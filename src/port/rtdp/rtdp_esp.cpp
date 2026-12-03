@@ -32,7 +32,7 @@ void rtdp_esp_init(void)
     rtdp_esp_h_mutex = xSemaphoreCreateMutex();
     if (NULL == rtdp_esp_h_mutex)
     {
-        errh_reportError(ERRH_ERROR_CRITICAL, MODULE_RTDB, 0, RTDP_API_INIT_U32, RTDP_ERR_MUTEX_CREATE_U32);
+        errh_reportError(ERRH_ERROR_CRITICAL, MODULE_RTDB, 0, RTDP_API_INIT_U32, ERRID_RTDB_INIT_MUTEX_CREATE);
     }
     else
     {

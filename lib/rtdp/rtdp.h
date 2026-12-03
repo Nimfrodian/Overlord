@@ -42,13 +42,26 @@
 #define RTDP_API_RTDB_SETVARCOMMENT_U32         ((uint32_t) 31)
 #define RTDP_API_RTDB_GETVARMETADATA_U32        ((uint32_t) 32)
 #define RTDP_API_RTDB_QUARANTINEVAR_U32         ((uint32_t) 33)
+#define RTDP_DIAG_ERROR_STRIDE_U32              ((uint32_t) 16)
 
-// Errors reported by this module. RTDB library errors are reported with the rtdb::rtdb_error_t value as error ID.
+// RTDB library diagnostics combine the API and rtdb_error_t using RTDP_DIAG_ERROR_STRIDE_U32.
 #define RTDP_ERR_LOCK_FAILED_U32                ((uint32_t) 100)
 #define RTDP_ERR_SCHEMA_U32                     ((uint32_t) 101)
 #define RTDP_ERR_BLOCKED_WRITE_U32              ((uint32_t) 102)
 #define RTDP_ERR_OVERRIDE_TIMEOUT_U32           ((uint32_t) 103)
 #define RTDP_ERR_MUTEX_CREATE_U32               ((uint32_t) 104)
+
+// Stable diagnostic IDs; never reuse an assigned value.
+#define ERRID_RTDB_INIT_ERRH_MODULE_ALREADY_INIT 1 // RTDP_API_INIT_U32 ERRH_MODULE_ALREADY_INIT
+#define ERRID_RTDB_INIT_ERRH_POINTER_IS_NULL     2 // RTDP_API_INIT_U32 ERRH_POINTER_IS_NULL
+#define ERRID_RTDB_INIT_SCHEMA                   3 // RTDP_API_INIT_U32 RTDP_ERR_SCHEMA_U32
+#define ERRID_RTDB_LOCK_ERRH_MODULE_NOT_INIT     4 // RTDP_API_LOCK_U32 ERRH_MODULE_NOT_INIT
+#define ERRID_RTDB_LOCK_LOCK_FAILED              5 // RTDP_API_LOCK_U32 RTDP_ERR_LOCK_FAILED_U32
+#define ERRID_RTDB_WRITE_BLOCKED_WRITE           6 // RTDP_API_WRITE_U32 RTDP_ERR_BLOCKED_WRITE_U32
+#define ERRID_RTDB_RUN_OVERRIDE_TIMEOUT          7 // RTDP_API_RUN_U32 RTDP_ERR_OVERRIDE_TIMEOUT_U32
+#define ERRID_RTDB_INIT_MUTEX_CREATE             8 // RTDP_API_INIT_U32 RTDP_ERR_MUTEX_CREATE_U32
+#define ERRID_RTDB_LIBRARY_INVALID_ERROR         9 // RTDP_API_RTDB_UNKNOWN_U32 RTDB_ERR_UNDEFINED
+#define ERRID_RTDB_LIBRARY_BASE               256
 
 #define RTDP_TI_MS_OVERRIDE_TIMEOUT_U32         ((tU32) 5000)   ///< override is released this long after the last override write
 #define RTDP_TI_MS_EXTERNAL_ERR_WINDOW_U32      ((tU32) 1000)   ///< window for limiting errors caused by external access

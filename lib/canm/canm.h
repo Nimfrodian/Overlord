@@ -12,6 +12,13 @@
 #define CANM_ERR_METER_SEND_U32            ((uint32_t) 2)
 #define CANM_ERR_METER_INDEX_U32           ((uint32_t) 3)
 
+// Stable diagnostic IDs; never reuse an assigned value.
+#define ERRID_CANM_METER_TX_METER_INDEX          1 // CANM_API_METER_TX_U32 CANM_ERR_METER_INDEX_U32
+#define ERRID_CANM_INIT_ERRH_MODULE_ALREADY_INIT 2 // CANM_API_INIT_U32 ERRH_MODULE_ALREADY_INIT
+#define ERRID_CANM_INIT_ERRH_POINTER_IS_NULL     3 // CANM_API_INIT_U32 ERRH_POINTER_IS_NULL
+#define ERRID_CANM_METER_TX_METER_SEND           4 // CANM_API_METER_TX_U32 CANM_ERR_METER_SEND_U32
+#define ERRID_CANM_METER_TX_METER_QUEUE_FULL     5 // CANM_API_METER_TX_U32 CANM_ERR_METER_QUEUE_FULL_U32
+
 #define CANM_MAX_RELAY_BOARDS_U32          ((uint32_t) 16)   ///< max number of relay boards. Id's 1-16
 #define CANM_MAX_PWR_METERS_U32            ((uint32_t) 20)   ///< max number of power meters. Id's 1-20
 
@@ -39,11 +46,7 @@ typedef struct
 typedef enum
 {
     // TX
-    CAN_ERROR_MESSAGE0 = 0,
-    CAN_ERROR_MESSAGE1,
-    CAN_ERROR_MESSAGE2,
-    CAN_ERROR_MESSAGE3,
-    CAN_DMAS_SEND_MESSAGE0,
+    CAN_DMAS_SEND_MESSAGE0 = 0,
     CAN_DMAS_SEND_MESSAGE1,
     CAN_DMAS_SEND_MESSAGE2,
     CAN_DMAS_SEND_MESSAGE3,

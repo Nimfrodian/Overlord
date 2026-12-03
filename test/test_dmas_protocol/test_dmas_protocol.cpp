@@ -417,21 +417,21 @@ static void test_commands_with_invalid_mode_type_or_interval_are_dropped_and_rep
     data_aU8[0] = DMAS_NUM_OF_MODES;
     canId_U32 = DMAS_CAN_ID_CMD_BASE;
     dmas_canMsgParse_ev(data_aU8, &canId_U32);
-    expect_error_report(0, ERRH_ERROR_LOW, DMAS_API_CAN_PARSE_U32, DMAS_ERR_MODE_OUT_OF_BOUNDS_U32);
+    expect_error_report(0, ERRH_ERROR_LOW, DMAS_API_CAN_PARSE_U32, ERRID_DMAS_CAN_PARSE_MODE_OUT_OF_BOUNDS);
 
     data_aU8[0] = DMAS_MODE_WRITE;
     canId_U32 = DMAS_CAN_ID_CMD_BASE + DMAS_NUM_OF_TYPES;
     dmas_canMsgParse_ev(data_aU8, &canId_U32);
-    expect_error_report(1, ERRH_ERROR_LOW, DMAS_API_CAN_PARSE_U32, DMAS_ERR_VAR_TYPE_OUT_OF_BOUNDS_U32);
+    expect_error_report(1, ERRH_ERROR_LOW, DMAS_API_CAN_PARSE_U32, ERRID_DMAS_CAN_PARSE_VAR_TYPE_OUT_OF_BOUNDS);
 
     canId_U32 = DMAS_CAN_ID_CMD_BASE - 1;       // below the first command ID
     dmas_canMsgParse_ev(data_aU8, &canId_U32);
-    expect_error_report(2, ERRH_ERROR_LOW, DMAS_API_CAN_PARSE_U32, DMAS_ERR_VAR_TYPE_OUT_OF_BOUNDS_U32);
+    expect_error_report(2, ERRH_ERROR_LOW, DMAS_API_CAN_PARSE_U32, ERRID_DMAS_CAN_PARSE_VAR_TYPE_OUT_OF_BOUNDS);
 
     data_aU8[0] = DMAS_MODE_READ_REQ | (DMAS_NUM_OF_STREAMABLE_TIMES << DMAS_CMD_INTERVAL_SHIFT_U8);
     canId_U32 = DMAS_CAN_ID_CMD_BASE;
     dmas_canMsgParse_ev(data_aU8, &canId_U32);
-    expect_error_report(3, ERRH_ERROR_LOW, DMAS_API_CAN_PARSE_U32, DMAS_ERR_TIME_INDEX);
+    expect_error_report(3, ERRH_ERROR_LOW, DMAS_API_CAN_PARSE_U32, ERRID_DMAS_CAN_PARSE_TIME_INDEX);
 
     dmas_run_5ms();
     expect_no_response();
@@ -472,7 +472,7 @@ static void test_commands_before_init_are_refused()
     dmas_canMsgParse_ev(data_aU8, &canId_U32);
     dmas_run_5ms();
 
-    expect_error_report(0, ERRH_ERROR_CRITICAL, DMAS_API_CAN_PARSE_U32, ERRH_MODULE_NOT_INIT);
+    expect_error_report(0, ERRH_ERROR_CRITICAL, DMAS_API_CAN_PARSE_U32, ERRID_DMAS_CAN_PARSE_ERRH_MODULE_NOT_INIT);
     expect_no_response();
 }
 
@@ -481,11 +481,11 @@ static void test_init_twice_and_without_configuration_are_reported()
     start();
     tDMAS_INITDATA_STR cfg_str = {};
     dmas_init(&cfg_str);
-    expect_error_report(0, ERRH_NOTIF, DMAS_API_INIT_U32, ERRH_MODULE_ALREADY_INIT);
+    expect_error_report(0, ERRH_NOTIF, DMAS_API_INIT_U32, ERRID_DMAS_INIT_ERRH_MODULE_ALREADY_INIT);
 
     dmas_deinit();
     dmas_init(nullptr);
-    expect_error_report(1, ERRH_ERROR_CRITICAL, DMAS_API_INIT_U32, ERRH_POINTER_IS_NULL);
+    expect_error_report(1, ERRH_ERROR_CRITICAL, DMAS_API_INIT_U32, ERRID_DMAS_INIT_ERRH_POINTER_IS_NULL);
 }
 
 static void test_a_command_that_is_not_processed_yet_is_replaced_by_the_next_one()
@@ -497,7 +497,7 @@ static void test_a_command_that_is_not_processed_yet_is_replaced_by_the_next_one
 
     dmas_canMsgParse_ev(first_aU8, &canId_U32);
     dmas_canMsgParse_ev(second_aU8, &canId_U32);
-    expect_error_report(0, ERRH_WARNING, DMAS_API_CAN_PARSE_U32, DMAS_ERR_DATA_OVERWRITE_U32);
+    expect_error_report(0, ERRH_WARNING, DMAS_API_CAN_PARSE_U32, ERRID_DMAS_CAN_PARSE_DATA_OVERWRITE);
 
     dmas_run_5ms();
     TEST_ASSERT_EQUAL_UINT32(2, rtdp_read<uint32_t>(RTDB_DIOM_X_INPUTSTATES));

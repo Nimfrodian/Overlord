@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
-"""Regenerates the DMAS part of other/CAN_database.dbc from the firmware sources.
+"""Regenerates the DMAS and Overlord error parts of other/CAN_database.dbc from the firmware sources.
 
 Inputs (everything the host needs to talk to DMAS):
   include/rtdb_vars.h                    variable IDs and their number of elements
   lib/dmas/dmas.h                        DMAS types, modes, stream times, status codes, CAN IDs and frame layout
   components/rtdb/include/rtdb_types.h   quality values
+  module headers and source files        diagnostic IDs and reporting sites
 
 Only DMAS items of the DBC are replaced (value tables DMAS_*, messages DMAS_*, their comments, value descriptions and
 value types); everything else in the file is kept as it is. The result does not depend on the previous DMAS content, so
@@ -28,6 +29,9 @@ DEFAULT_SCHEMA = os.path.join(REPO_DIR, "include", "rtdb_vars.h")
 DEFAULT_DMAS = os.path.join(REPO_DIR, "lib", "dmas", "dmas.h")
 DEFAULT_RTDB_TYPES = os.path.join(REPO_DIR, "components", "rtdb", "include", "rtdb_types.h")
 DEFAULT_DBC = os.path.join(REPO_DIR, "other", "CAN_database.dbc")
+DEFAULT_ERRH = os.path.join(REPO_DIR, "lib", "errh", "errh.h")
+DEFAULT_MODULES = os.path.join(REPO_DIR, "include", "mdll.h")
+DEFAULT_RTDP = os.path.join(REPO_DIR, "lib", "rtdp", "rtdp.h")
 
 INDEPENDENT_MESSAGE_ID = 3221225472  # Vector's container for signals that are not used in a message
 
@@ -103,7 +107,8 @@ def parse_enumerators(body, where):
 
 
 def parse_define(text, name, source):
-    match = re.search(r"^[ \t]*#define[ \t]+" + re.escape(name) + r"[ \t]+\(?\(?\w*\)?[ \t]*(0x[0-9A-Fa-f]+|\d+)\)?\)?[ \t]*(?://.*)?$",
+    match = re.search(r"^[ \t]*#define[ \t]+" + re.escape(name) +
+                      r"[ \t]+(?:\(\s*\(\s*[A-Za-z_]\w*\s*\)\s*|\(\s*)?(0x[0-9A-Fa-f]+|\d+)\s*\)?[ \t]*$",
                       strip_comments(text), flags=re.MULTILINE)
     if not match:
         raise SchemaError("%s: #define %s not found or not a number" % (source, name))
@@ -456,10 +461,219 @@ def with_line_endings(text, like):
     return text
 
 
+def report_calls(text, source):
+    """Find report calls with balanced parentheses while preserving source line numbers."""
+    def blank_comment(match):
+        return "".join("\n" if c == "\n" else " " for c in match.group())
+
+    text = re.sub(r'"(?:\\.|[^"\\])*"|\'(?:\\.|[^\'\\])*\'|/\*.*?\*/|//[^\n]*',
+                  blank_comment, text, flags=re.DOTALL)
+    for match in re.finditer(r"\berrh_reportError\s*\(", text):
+        if re.search(r"\bvoid\s+$", text[max(0, match.start() - 15):match.start()]):
+            continue
+        depth, start, args = 1, match.end(), []
+        for pos in range(start, len(text)):
+            char = text[pos]
+            if char == "(":
+                depth += 1
+            elif char == ")":
+                depth -= 1
+                if depth == 0:
+                    args.append(text[start:pos].strip())
+                    break
+            elif char == "," and depth == 1:
+                args.append(text[start:pos].strip())
+                start = pos + 1
+        else:
+            raise SchemaError("%s: unclosed errh_reportError call" % source)
+        if len(args) != 5:
+            raise SchemaError("%s: errh_reportError must have five arguments" % source)
+        yield args, text.count("\n", 0, match.start()) + 1
+
+
+def load_error_model(root=REPO_DIR):
+    errh_path = os.path.join(root, "lib", "errh", "errh.h")
+    modules_path = os.path.join(root, "include", "mdll.h")
+    rtdp_path = os.path.join(root, "lib", "rtdp", "rtdp.h")
+    types_path = os.path.join(root, "components", "rtdb", "include", "rtdb_types.h")
+    module_text = read_file(modules_path)
+    module_match = re.search(r"enum\s+moduleList\s*\{([^{}]*)\}\s*;", strip_comments(module_text))
+    if not module_match:
+        raise SchemaError("%s: moduleList not found" % modules_path)
+    modules = dict(parse_enumerators(module_match.group(1), modules_path))
+    if len(set(modules.values())) != len(modules) or any(v < 0 or v > 255 for v in modules.values()):
+        raise SchemaError("module IDs must be unique and fit 8 bits")
+
+    definitions = {}
+    values = {}
+    seen_names = set()
+    for folder in ("include", "lib", "src"):
+        for directory, subdirectories, filenames in os.walk(os.path.join(root, folder)):
+            subdirectories.sort()
+            for filename in sorted(filenames):
+                if not filename.endswith(".h"):
+                    continue
+                path = os.path.join(directory, filename)
+                text = read_file(path)
+                declared = re.findall(r"^#define\s+(ERRID_[A-Z0-9_]+)\b", text, re.MULTILINE)
+                parsed = []
+                for match in re.finditer(r"^#define\s+(ERRID_([A-Z]+)_[A-Z0-9_]+)\s+(\d+)(?:\s*//\s*(.*))?$", text, re.MULTILINE):
+                    name, module, value, description = match.group(1), match.group(2), int(match.group(3)), match.group(4)
+                    parsed.append(name)
+                    if name in seen_names:
+                        raise SchemaError("%s: duplicate error ID %s" % (path, name))
+                    seen_names.add(name)
+                    if name == "ERRID_RTDB_LIBRARY_BASE":
+                        continue
+                    key = (module, value)
+                    if key in values or "MODULE_" + module not in modules or not 0 < value <= 65535:
+                        raise SchemaError("%s: duplicate or invalid error ID %s (%d)" % (path, name, value))
+                    if not description:
+                        raise SchemaError("%s: missing description for %s" % (path, name))
+                    definitions[name] = (module, value, description)
+                    values[key] = name
+                if sorted(declared) != sorted(parsed):
+                    raise SchemaError("%s: every error ID must be an explicit decimal definition" % path)
+
+    sites = {}
+    library_site = None
+    for folder in ("src", "lib"):
+        for directory, _, filenames in os.walk(os.path.join(root, folder)):
+            for filename in sorted(filenames):
+                if not filename.endswith(".cpp"):
+                    continue
+                path = os.path.join(directory, filename)
+                relative = os.path.relpath(path, root).replace("\\", "/")
+                for args, line in report_calls(read_file(path), relative):
+                    if not args[1].startswith("MODULE_") or args[1] not in modules:
+                        raise SchemaError("%s:%d: unknown module %s" % (relative, line, args[1]))
+                    module = args[1][len("MODULE_"):]
+                    names = re.findall(r"\bERRID_[A-Z0-9_]+\b", args[4])
+                    if not names:
+                        if relative == "lib/rtdp/rtdp.cpp" and module == "RTDB" and args[4] == "errorId_U32":
+                            if library_site is not None:
+                                raise SchemaError("RTDB library report site is duplicated")
+                            library_site = "%s:%d" % (relative, line)
+                            continue
+                        raise SchemaError("%s:%d: error ID must be a registered ERRID constant" % (relative, line))
+                    if not (re.fullmatch(r"ERRID_[A-Z0-9_]+", args[4]) or
+                            (len(names) == 2 and re.fullmatch(
+                                r"[^?:]+\?\s*ERRID_[A-Z0-9_]+\s*:\s*ERRID_[A-Z0-9_]+", args[4]))):
+                        raise SchemaError("%s:%d: unsupported error ID expression" % (relative, line))
+                    for name in names:
+                        if name not in definitions or definitions[name][0] != module or name in sites:
+                            raise SchemaError("%s:%d: unknown, reused or wrong-module ID %s" % (relative, line, name))
+                        sites[name] = "%s:%d" % (relative, line)
+
+    errh_source_path = os.path.join(root, "lib", "errh", "errh.cpp")
+    errh_source = read_file(errh_source_path)
+    for synthetic in ("ERRID_ERRH_CAN_QUEUE_OVERFLOW", "ERRID_ERRH_CAN_INVALID_EVENT"):
+        match = re.search(r"Event_str\s*=\s*\{MODULE_ERRH,\s*ERRH_WARNING,\s*" + synthetic, errh_source)
+        if not match:
+            raise SchemaError("CAN diagnostic reporting site not found: %s" % synthetic)
+        sites[synthetic] = "lib/errh/errh.cpp:%d" % (errh_source.count("\n", 0, match.start()) + 1)
+    missing = set(definitions) - set(sites)
+    if missing:
+        raise SchemaError("error IDs without a reporting site: %s" % ", ".join(sorted(missing)))
+    if library_site is None:
+        raise SchemaError("RTDB library report site not found")
+    library_source = read_file(os.path.join(root, "lib", "rtdp", "rtdp.cpp"))
+    formula = ("const tU32 errorId_U32 = ERRID_RTDB_LIBRARY_BASE + "
+               "(apiId_U32 - RTDP_API_RTDB_UNKNOWN_U32) * RTDP_DIAG_ERROR_STRIDE_U32 + Error_E;")
+    if formula not in " ".join(library_source.split()):
+        raise SchemaError("RTDB diagnostic mapping does not match the generator")
+
+    grouped = {name: [] for name in modules}
+    for name, (module, value, description) in definitions.items():
+        grouped["MODULE_" + module].append((value, "%s %s %s" % (name, description, sites[name])))
+
+    rtdp_text = read_file(rtdp_path)
+    apis = []
+    for name in re.findall(r"^#define\s+(RTDP_API_RTDB_[A-Z0-9_]+)\b", rtdp_text, re.MULTILINE):
+        apis.append((name, parse_define(rtdp_text, name, rtdp_path)))
+    api_base = parse_define(rtdp_text, "RTDP_API_RTDB_UNKNOWN_U32", rtdp_path)
+    stride = parse_define(rtdp_text, "RTDP_DIAG_ERROR_STRIDE_U32", rtdp_path)
+    base = parse_define(rtdp_text, "ERRID_RTDB_LIBRARY_BASE", rtdp_path)
+    errors = parse_enum(read_file(types_path), "rtdb_error_t", types_path)
+    if not apis or len(set(v for _, v in apis)) != len(apis) or any(v < api_base for _, v in apis):
+        raise SchemaError("invalid RTDB diagnostic API IDs")
+    if len(set(v for _, v in errors)) != len(errors) or any(v < 0 or v >= stride for _, v in errors):
+        raise SchemaError("RTDB errors do not fit the diagnostic stride")
+    for api_name, api_value in apis:
+        for error_name, error_value in errors:
+            value = base + (api_value - api_base) * stride + error_value
+            if value > 65535 or ("RTDB", value) in values:
+                raise SchemaError("RTDB diagnostic error IDs overlap or exceed 16 bits")
+            values[("RTDB", value)] = error_name
+            grouped["MODULE_RTDB"].append((value, "%s %s %s" % (api_name, error_name, library_site)))
+
+    severity = parse_enum(read_file(errh_path), "tERRH_ERRORTYPE_E", errh_path)
+    severity = [(value, name) for name, value in severity if name not in ("ERRH_ERRORTYPE_UNDEF", "ERRH_COUNT")]
+    can_id = parse_define(read_file(errh_path), "ERRH_CAN_ID_U32", errh_path)
+    if can_id > 0x7FF or any(v < 0 or v > 255 for v, _ in severity):
+        raise SchemaError("CAN error ID or severity does not fit the frame")
+    return can_id, modules, grouped, severity
+
+
+def update_error_dbc(dbc_text, model):
+    can_id, modules, grouped, severity = model
+    lines = dbc_text.replace("\r\n", "\n").split("\n")
+    old_ids = set()
+    for line in lines:
+        match = re.match(r"BO_ (\d+) (\w+):", line)
+        if match:
+            value, name = int(match.group(1)), match.group(2)
+            if name == "Overlord_Error":
+                old_ids.add(value)
+            elif value == can_id:
+                raise SchemaError("CAN ID %d of Overlord_Error is used by %s" % (can_id, name))
+    owned_ids = old_ids | {can_id}
+    kept = []
+    in_error = False
+    for line in lines:
+        message = re.match(r"BO_ (\d+) (\w+):", line)
+        if message:
+            in_error = message.group(2) == "Overlord_Error"
+            if in_error:
+                continue
+        elif in_error and (re.match(r"[ \t]+SG_ ", line) or not line.strip()):
+            continue
+        else:
+            in_error = False
+        value = re.match(r"VAL_ (\d+) ERRH_", line)
+        comment = re.match(r"CM_ (?:BO_|SG_) (\d+) ", line)
+        if (value and int(value.group(1)) in owned_ids) or (comment and int(comment.group(1)) in owned_ids):
+            continue
+        kept.append(line)
+
+    message = [
+        "BO_ %d Overlord_Error: 8 RoomController" % can_id,
+        ' SG_ ERRH_module M : 0|8@1+ (1,0) [0|255] "" Vector__XXX',
+        signal("ERRH_severity", 8, 8),
+        signal("ERRH_instance", 32, 32),
+    ]
+    descriptions = [
+        "VAL_ %d ERRH_module %s ;" % (can_id, value_pairs([(v, k) for k, v in modules.items()])),
+        "VAL_ %d ERRH_severity %s ;" % (can_id, value_pairs(severity)),
+    ]
+    for name, module_id in sorted(modules.items(), key=lambda item: item[1]):
+        if not grouped[name]:
+            continue
+        signal_name = "ERRH_error_" + name[len("MODULE_"):]
+        message.append(' SG_ %s m%d : 16|16@1+ (1,0) [0|65535] "" Vector__XXX' % (signal_name, module_id))
+        descriptions.append("VAL_ %d %s %s ;" % (can_id, signal_name, value_pairs(grouped[name])))
+    message.append("")
+    insertion = next((i for i, line in enumerate(kept) if re.match(r"BO_ \d+ ", line)), len(kept))
+    kept[insertion:insertion] = message
+    insertion = next((i for i, line in enumerate(kept) if line.startswith("SIG_VALTYPE_ ")), len(kept))
+    kept[insertion:insertion] = descriptions
+    return "\n".join(kept)
+
+
 def run(args):
     model = load_model(args.schema, args.dmas, args.rtdb_types)
     current = read_file(args.dbc, normalize_newlines=False)
-    generated = with_line_endings(update_dbc(current, model), current)
+    generated = with_line_endings(update_error_dbc(update_dbc(current, model), load_error_model()), current)
 
     if generated == current:
         print("%s is up to date" % os.path.relpath(args.dbc, REPO_DIR))

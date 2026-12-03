@@ -18,11 +18,11 @@ void dimh_init(tDIMH_INITDATA_STR* dimhCfg)
 {
     if (true == dimh_s_moduleInit_tB)
     {
-        errh_reportError(ERRH_NOTIF, MODULE_DIMH, 0, DIMH_API_INIT_U32, ERRH_MODULE_ALREADY_INIT);
+        errh_reportError(ERRH_NOTIF, MODULE_DIMH, 0, DIMH_API_INIT_U32, ERRID_DIMH_INIT_ERRH_MODULE_ALREADY_INIT);
     }
     else if (NULL == dimhCfg)
     {
-        errh_reportError(ERRH_ERROR_CRITICAL, MODULE_DIMH, 0, DIMH_API_INIT_U32, ERRH_POINTER_IS_NULL);
+        errh_reportError(ERRH_ERROR_CRITICAL, MODULE_DIMH, 0, DIMH_API_INIT_U32, ERRID_DIMH_INIT_ERRH_POINTER_IS_NULL);
     }
     else
     {

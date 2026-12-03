@@ -133,7 +133,7 @@ void Modbus1_task(void* param_pV)
         nowUs_S64 = esp_timer_get_time();
         if (length_S32 < 0)
         {
-            errh_reportError(ERRH_WARNING, MODULE_MBCM, activeBoard_U8, MBCM_API_MB1_RUN_U32, MBCM_ERR_RELAY_UART_U32);
+            errh_reportError(ERRH_WARNING, MODULE_MBCM, activeBoard_U8, MBCM_API_MB1_RUN_U32, ERRID_MBCM_MB1_RUN_RELAY_UART);
             if (waiting_B)
             {
                 boards_astr[activeBoard_U8].failed(nowUs_S64);
@@ -146,7 +146,7 @@ void Modbus1_task(void* param_pV)
         {
             if (!waiting_B && nowUs_S64 >= busReadyAtUs_S64)
             {
-                errh_reportError(ERRH_NOTIF, MODULE_MBCM, 0, MBCM_API_MB1_RUN_U32, MBCM_ERR_WRONG_DATA_U32);
+                errh_reportError(ERRH_NOTIF, MODULE_MBCM, 0, MBCM_API_MB1_RUN_U32, ERRID_MBCM_MB1_RUN_WRONG_DATA);
             }
             if (busReadyAtUs_S64 < nowUs_S64 + frameGapUs_S64) busReadyAtUs_S64 = nowUs_S64 + frameGapUs_S64;
             if (waiting_B)
@@ -183,7 +183,7 @@ void Modbus1_task(void* param_pV)
                     {
                         boards_astr[activeBoard_U8].failed(nowUs_S64);
                         rtdp_setQuality(RTDB_MBCM_X_ACTUALRELAYSTATES, RTDB_QUALITY_UNRELIABLE);
-                        errh_reportError(ERRH_NOTIF, MODULE_MBCM, activeBoard_U8, MBCM_API_MB1_RUN_U32, MBCM_ERR_WRONG_DATA_U32);
+                        errh_reportError(ERRH_NOTIF, MODULE_MBCM, activeBoard_U8, MBCM_API_MB1_RUN_U32, ERRID_MBCM_MB1_RUN_WRONG_DATA_2);
                         const tS64 quarantine_S64 = sentAtUs_S64 + static_cast<tS64>(MBCM_RELAY_RESPONSE_BOUND_MS_U32) * 1000 + frameGapUs_S64;
                         if (busReadyAtUs_S64 < quarantine_S64) busReadyAtUs_S64 = quarantine_S64;
                     }
@@ -198,7 +198,7 @@ void Modbus1_task(void* param_pV)
             rtdp_setQuality(RTDB_MBCM_X_ACTUALRELAYSTATES, RTDB_QUALITY_UNRELIABLE);
             const tU32 expected_U32 = (activeFunction_U8 == 0x01) ? 6 : 8;
             errh_reportError(ERRH_NOTIF, MODULE_MBCM, activeBoard_U8, MBCM_API_MB1_RUN_U32,
-                             responseLength_U32 >= expected_U32 ? MBCM_ERR_WRONG_DATA_U32 : MBCM_ERR_RELAY_TIMEOUT_U32);
+                             responseLength_U32 >= expected_U32 ? ERRID_MBCM_MB1_RUN_WRONG_DATA_3 : ERRID_MBCM_MB1_RUN_RELAY_TIMEOUT);
             waiting_B = false;
             // A late acknowledgement does not identify the written value; wait out the response bound.
             const tS64 quarantine_S64 = sentAtUs_S64 + static_cast<tS64>(MBCM_RELAY_RESPONSE_BOUND_MS_U32) * 1000 + frameGapUs_S64;
@@ -211,7 +211,7 @@ void Modbus1_task(void* param_pV)
             {
                 if (!boards_astr[index_U8].seen_B)
                 {
-                    errh_reportError(ERRH_NOTIF, MODULE_MBCM, index_U8, MBCM_API_MB1_RUN_U32, MBCM_ERR_RELAY_NOT_DISCOVERED_U32);
+                    errh_reportError(ERRH_NOTIF, MODULE_MBCM, index_U8, MBCM_API_MB1_RUN_U32, ERRID_MBCM_MB1_RUN_RELAY_NOT_DISCOVERED);
                 }
             }
             discoveryReported_B = true;
@@ -245,7 +245,7 @@ void Modbus1_task(void* param_pV)
                 {
                     board_str.failed(sentAtUs_S64);
                     rtdp_setQuality(RTDB_MBCM_X_ACTUALRELAYSTATES, RTDB_QUALITY_UNRELIABLE);
-                    errh_reportError(ERRH_WARNING, MODULE_MBCM, index_U8, MBCM_API_MB1_RUN_U32, MBCM_ERR_RELAY_UART_U32);
+                    errh_reportError(ERRH_WARNING, MODULE_MBCM, index_U8, MBCM_API_MB1_RUN_U32, ERRID_MBCM_MB1_RUN_RELAY_UART_2);
                     busReadyAtUs_S64 = sentAtUs_S64 + static_cast<tS64>(MBCM_RELAY_RESPONSE_BOUND_MS_U32) * 1000 + frameGapUs_S64;
                 }
                 else
@@ -262,7 +262,9 @@ static void mbcm_meterFailed(tMBCM_METER_STR& meter_str, tU8 index_U8, tS64 nowU
 {
     meter_str.failed(nowUs_S64);
     rtdp_setQuality(static_cast<rtdb_id_t>(RTDB_MBCM_X_SDM120MREADINGS_0 + index_U8), RTDB_QUALITY_BAD);
-    errh_reportError(ERRH_NOTIF, MODULE_MBCM, index_U8, MBCM_API_MB2_RUN_U32, error_U32);
+    errh_reportError(ERRH_NOTIF, MODULE_MBCM, index_U8, MBCM_API_MB2_RUN_U32,
+                     error_U32 == MBCM_ERR_METER_TIMEOUT_U32 ? ERRID_MBCM_MB2_RUN_METER_FAILURE_TIMEOUT
+                                                            : ERRID_MBCM_MB2_RUN_METER_FAILURE_WRONG_DATA);
 }
 
 static void mbcm_meterQuarantine(tS64 sentAtUs_S64, tS64& busReadyAtUs_S64)
@@ -281,7 +283,7 @@ static void mbcm_queueMeterPairs(tMBCM_METER_STR* meters_pstr)
         {
             if (!queueFull_B)
             {
-                errh_reportError(ERRH_WARNING, MODULE_CANM, meter_U8, CANM_API_METER_TX_U32, CANM_ERR_METER_QUEUE_FULL_U32);
+                errh_reportError(ERRH_WARNING, MODULE_CANM, meter_U8, CANM_API_METER_TX_U32, ERRID_CANM_METER_TX_METER_QUEUE_FULL);
                 queueFull_B = true;
             }
             return;
@@ -312,7 +314,7 @@ void Modbus2_task(void* param_pV)
         const tS64 nowUs_S64 = esp_timer_get_time();
         if (length_S32 < 0)
         {
-            errh_reportError(ERRH_WARNING, MODULE_MBCM, activeMeter_U8, MBCM_API_MB2_RUN_U32, MBCM_ERR_METER_UART_U32);
+            errh_reportError(ERRH_WARNING, MODULE_MBCM, activeMeter_U8, MBCM_API_MB2_RUN_U32, ERRID_MBCM_MB2_RUN_METER_UART);
             if (waiting_B)
             {
                 meters_astr[activeMeter_U8].failed(nowUs_S64);
@@ -326,7 +328,7 @@ void Modbus2_task(void* param_pV)
         {
             if (!waiting_B && nowUs_S64 >= busReadyAtUs_S64)
             {
-                errh_reportError(ERRH_NOTIF, MODULE_MBCM, 0, MBCM_API_MB2_RUN_U32, MBCM_ERR_WRONG_DATA_U32);
+                errh_reportError(ERRH_NOTIF, MODULE_MBCM, 0, MBCM_API_MB2_RUN_U32, ERRID_MBCM_MB2_RUN_WRONG_DATA);
             }
             if (busReadyAtUs_S64 < nowUs_S64 + frameGapUs_S64) busReadyAtUs_S64 = nowUs_S64 + frameGapUs_S64;
             if (waiting_B)
@@ -360,7 +362,7 @@ void Modbus2_task(void* param_pV)
                                 meter_str.readingsMask_U32 = 0;
                                 meter_str.canFreshMask_U32 = 0;
                                 rtdp_setQuality(static_cast<rtdb_id_t>(RTDB_MBCM_X_SDM120MREADINGS_0 + activeMeter_U8), RTDB_QUALITY_BAD);
-                                errh_reportError(ERRH_WARNING, MODULE_MBCM, activeMeter_U8, MBCM_API_MB2_RUN_U32, MBCM_ERR_WRONG_DATA_U32);
+                                errh_reportError(ERRH_WARNING, MODULE_MBCM, activeMeter_U8, MBCM_API_MB2_RUN_U32, ERRID_MBCM_MB2_RUN_WRONG_DATA_2);
                             }
                         }
                         else
@@ -388,7 +390,7 @@ void Modbus2_task(void* param_pV)
                              responseLength_U32 >= MBCM_METER_RESPONSE_LENGTH_U32 ? MBCM_ERR_WRONG_DATA_U32 : MBCM_ERR_METER_TIMEOUT_U32);
             if (activeDiscovery_B && !meter_str.seen_B)
             {
-                errh_reportError(ERRH_NOTIF, MODULE_MBCM, activeMeter_U8, MBCM_API_MB2_RUN_U32, MBCM_ERR_METER_NOT_DISCOVERED_U32);
+                errh_reportError(ERRH_NOTIF, MODULE_MBCM, activeMeter_U8, MBCM_API_MB2_RUN_U32, ERRID_MBCM_MB2_RUN_METER_NOT_DISCOVERED);
             }
             waiting_B = false;
             mbcm_meterQuarantine(sentAtUs_S64, busReadyAtUs_S64);
@@ -474,7 +476,7 @@ static void mbcm_updateDesiredRelayState(void)
         }
         else if (ESP_OK != error_U32)
         {
-            errh_reportError(ERRH_WARNING, MODULE_MBCM, error_U32, MBCM_API_INIT_U32, NVSM_ERR_CANNOT_READ_U8);
+            errh_reportError(ERRH_WARNING, MODULE_MBCM, error_U32, MBCM_API_INIT_U32, ERRID_MBCM_INIT_CANNOT_READ_U8);
         }
 
         for (tU8 j = 0; j < 8; j++)
@@ -489,11 +491,11 @@ void mbcm_init(tMBCM_INITDATA_STR* mbcmCfg)
 {
     if (true == mbcm_s_moduleInit_tB)
     {
-        errh_reportError(ERRH_NOTIF, MODULE_MBCM, 0, MBCM_API_INIT_U32, ERRH_MODULE_ALREADY_INIT);
+        errh_reportError(ERRH_NOTIF, MODULE_MBCM, 0, MBCM_API_INIT_U32, ERRID_MBCM_INIT_ERRH_MODULE_ALREADY_INIT);
     }
     else if (NULL == mbcmCfg)
     {
-        errh_reportError(ERRH_ERROR_CRITICAL, MODULE_MBCM, 0, MBCM_API_INIT_U32, ERRH_POINTER_IS_NULL);
+        errh_reportError(ERRH_ERROR_CRITICAL, MODULE_MBCM, 0, MBCM_API_INIT_U32, ERRID_MBCM_INIT_ERRH_POINTER_IS_NULL);
     }
     else
     {

@@ -8,6 +8,11 @@ using namespace rtdb;
 
 static void expect_report(tU32 Index_U32, tERRH_ERRORTYPE_E Level_E, tU32 ApiId_U32, tU32 ErrorId_U32)
 {
+    if (ApiId_U32 >= RTDP_API_RTDB_UNKNOWN_U32)
+    {
+        ErrorId_U32 = ERRID_RTDB_LIBRARY_BASE +
+            (ApiId_U32 - RTDP_API_RTDB_UNKNOWN_U32) * RTDP_DIAG_ERROR_STRIDE_U32 + ErrorId_U32;
+    }
     tTEST_ERRHREPORT_STR report_str = test_errh_getReport(Index_U32);
     UNITY_TEST_ASSERT_EQUAL_UINT32(Level_E, report_str.level_E, __LINE__, "Wrong error level");
     UNITY_TEST_ASSERT_EQUAL_UINT32(MODULE_RTDB, report_str.moduleId_U32, __LINE__, "Wrong module");
@@ -280,7 +285,7 @@ static void test_failure_to_take_the_mutex_is_reported_and_nothing_is_accessed()
     TEST_ASSERT_EQUAL(RTDP_ERR_LOCK_FAILED, rtdp_releaseOverride(RTDB_DIOM_X_INPUTSTATES));
 
     TEST_ASSERT_EQUAL_UINT32(4, test_errh_getReportCount());
-    expect_report(0, ERRH_WARNING, RTDP_API_LOCK_U32, RTDP_ERR_LOCK_FAILED_U32);
+    expect_report(0, ERRH_WARNING, RTDP_API_LOCK_U32, ERRID_RTDB_LOCK_LOCK_FAILED);
 
     test_rtdp_setLockFails(false);
     TEST_ASSERT_EQUAL_UINT32(3, rtdp_read<uint32_t>(RTDB_DIOM_X_INPUTSTATES));
@@ -318,7 +323,7 @@ static void test_nothing_can_be_accessed_before_init()
     TEST_ASSERT_EQUAL(RTDB_ERR_MODULE_UNINITIALIZED, rtdp_write<uint32_t>(RTDB_DIOM_X_INPUTSTATES, 1));
     TEST_ASSERT_EQUAL_UINT32(0, test_rtdp_getLockCount());
 
-    expect_report(0, ERRH_ERROR_CRITICAL, RTDP_API_LOCK_U32, ERRH_MODULE_NOT_INIT);
+    expect_report(0, ERRH_ERROR_CRITICAL, RTDP_API_LOCK_U32, ERRID_RTDB_LOCK_ERRH_MODULE_NOT_INIT);
 }
 
 static void test_init_twice_is_reported_and_keeps_the_database()
@@ -326,7 +331,7 @@ static void test_init_twice_is_reported_and_keeps_the_database()
     TEST_ASSERT_EQUAL(RTDB_OK, rtdp_write<uint32_t>(RTDB_DIOM_X_INPUTSTATES, 8));
     test_rtdp_init();
 
-    expect_report(0, ERRH_NOTIF, RTDP_API_INIT_U32, ERRH_MODULE_ALREADY_INIT);
+    expect_report(0, ERRH_NOTIF, RTDP_API_INIT_U32, ERRID_RTDB_INIT_ERRH_MODULE_ALREADY_INIT);
     TEST_ASSERT_EQUAL_UINT32(8, rtdp_read<uint32_t>(RTDB_DIOM_X_INPUTSTATES));
 }
 
@@ -335,12 +340,12 @@ static void test_init_with_missing_callbacks_is_refused()
     test_rtdp_deinit();
 
     rtdp_init(nullptr);
-    expect_report(0, ERRH_ERROR_CRITICAL, RTDP_API_INIT_U32, ERRH_POINTER_IS_NULL);
+    expect_report(0, ERRH_ERROR_CRITICAL, RTDP_API_INIT_U32, ERRID_RTDB_INIT_ERRH_POINTER_IS_NULL);
     TEST_ASSERT_FALSE(rtdp_isInit());
 
     tRTDP_INITDATA_STR incomplete_str = {};
     rtdp_init(&incomplete_str);
-    expect_report(1, ERRH_ERROR_CRITICAL, RTDP_API_INIT_U32, ERRH_POINTER_IS_NULL);
+    expect_report(1, ERRH_ERROR_CRITICAL, RTDP_API_INIT_U32, ERRID_RTDB_INIT_ERRH_POINTER_IS_NULL);
     TEST_ASSERT_FALSE(rtdp_isInit());
 }
 

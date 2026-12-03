@@ -10,6 +10,10 @@
 
 #define PINA_API_INIT_U32                  ((uint32_t) 1)
 
+// Stable diagnostic IDs; never reuse an assigned value.
+#define ERRID_PINA_INIT_ERRH_MODULE_ALREADY_INIT 1 // PINA_API_INIT_U32 ERRH_MODULE_ALREADY_INIT
+#define ERRID_PINA_INIT_ERRH_POINTER_IS_NULL     2 // PINA_API_INIT_U32 ERRH_POINTER_IS_NULL
+
 typedef struct
 {
 } tPINA_INITDATA_STR;
@@ -39,9 +43,9 @@ typedef enum
     PINA_MB_2_RX = GPIO_NUM_9,      ///< RS485 RX pin
     PINA_MB_2_DE = GPIO_NUM_12,     ///< RS485 DE pin
 
-    PINA_LED_0 = GPIO_NUM_13,       ///< LED on connection board
-    PINA_LED_1 = GPIO_NUM_14,       ///< LED on connection board
-    PINA_LED_2 = GPIO_NUM_21,       ///< LED on connection board
+    PINA_LED_STATUS_GREEN = GPIO_NUM_13,
+    PINA_LED_STATUS_YELLOW = GPIO_NUM_14,
+    PINA_LED_STATUS_RED = GPIO_NUM_21,
 
     // INPUTS
     PINA_IN_NUM_0 = GPIO_NUM_38,

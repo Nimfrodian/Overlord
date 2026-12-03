@@ -8,11 +8,11 @@ void pina_init(tPINA_INITDATA_STR* PinaCfg)
 {
     if (true == pina_s_moduleInit_tB)
     {
-        errh_reportError(ERRH_NOTIF, MODULE_PINA, 0, PINA_API_INIT_U32, ERRH_MODULE_ALREADY_INIT);
+        errh_reportError(ERRH_NOTIF, MODULE_PINA, 0, PINA_API_INIT_U32, ERRID_PINA_INIT_ERRH_MODULE_ALREADY_INIT);
     }
     else if (NULL == PinaCfg)
     {
-        errh_reportError(ERRH_ERROR_CRITICAL, MODULE_PINA, 0, PINA_API_INIT_U32, ERRH_POINTER_IS_NULL);
+        errh_reportError(ERRH_ERROR_CRITICAL, MODULE_PINA, 0, PINA_API_INIT_U32, ERRID_PINA_INIT_ERRH_POINTER_IS_NULL);
     }
     else
     {

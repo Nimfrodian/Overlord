@@ -128,7 +128,18 @@ static void rtdp_errorCallback(rtdb_error_t Error_E, const char* Context_pc)
     }
     else
     {
-        errh_reportError(rtdp_errorLevel(Error_E), MODULE_RTDB, 0, rtdp_apiIdFromContext(Context_pc), (uint32_t) Error_E);
+        const tU32 apiId_U32 = rtdp_apiIdFromContext(Context_pc);
+        static_assert(RTDB_ERR_UNDEFINED < RTDP_DIAG_ERROR_STRIDE_U32, "RTDB error IDs must fit the CAN diagnostic mapping");
+        if (static_cast<tU32>(Error_E) <= RTDB_ERR_UNDEFINED)
+        {
+            const tU32 errorId_U32 = ERRID_RTDB_LIBRARY_BASE + (apiId_U32 - RTDP_API_RTDB_UNKNOWN_U32) * RTDP_DIAG_ERROR_STRIDE_U32 + Error_E;
+            errh_reportError(rtdp_errorLevel(Error_E), MODULE_RTDB, 0, apiId_U32, errorId_U32);
+        }
+        else
+        {
+            errh_reportError(ERRH_ERROR_LOW, MODULE_RTDB, static_cast<tU32>(Error_E),
+                             RTDP_API_RTDB_UNKNOWN_U32, ERRID_RTDB_LIBRARY_INVALID_ERROR);
+        }
     }
 }
 
@@ -150,12 +161,12 @@ void rtdp_init(tRTDP_INITDATA_STR* RtdpCfg)
 {
     if (true == rtdp_s_moduleInit_tB)
     {
-        errh_reportError(ERRH_NOTIF, MODULE_RTDB, 0, RTDP_API_INIT_U32, ERRH_MODULE_ALREADY_INIT);
+        errh_reportError(ERRH_NOTIF, MODULE_RTDB, 0, RTDP_API_INIT_U32, ERRID_RTDB_INIT_ERRH_MODULE_ALREADY_INIT);
     }
     else if ((NULL == RtdpCfg) || (NULL == RtdpCfg->lock_callback) || (NULL == RtdpCfg->unlock_callback) ||
              (NULL == RtdpCfg->crc_callback) || (NULL == RtdpCfg->ti_ms_readTime_callback))
     {
-        errh_reportError(ERRH_ERROR_CRITICAL, MODULE_RTDB, 0, RTDP_API_INIT_U32, ERRH_POINTER_IS_NULL);
+        errh_reportError(ERRH_ERROR_CRITICAL, MODULE_RTDB, 0, RTDP_API_INIT_U32, ERRID_RTDB_INIT_ERRH_POINTER_IS_NULL);
     }
     else
     {
@@ -174,7 +185,7 @@ void rtdp_init(tRTDP_INITDATA_STR* RtdpCfg)
         }
         else
         {
-            errh_reportError(ERRH_ERROR_CRITICAL, MODULE_RTDB, problems_U32, RTDP_API_INIT_U32, RTDP_ERR_SCHEMA_U32);
+            errh_reportError(ERRH_ERROR_CRITICAL, MODULE_RTDB, problems_U32, RTDP_API_INIT_U32, ERRID_RTDB_INIT_SCHEMA);
         }
     }
 }
@@ -212,12 +223,12 @@ rtdb_error_t rtdp_lockDb(tRTDP_ORIGIN_E Origin)
     rtdb_error_t err = RTDB_OK;
     if (false == rtdp_s_moduleInit_tB)
     {
-        errh_reportError(ERRH_ERROR_CRITICAL, MODULE_RTDB, 0, RTDP_API_LOCK_U32, ERRH_MODULE_NOT_INIT);
+        errh_reportError(ERRH_ERROR_CRITICAL, MODULE_RTDB, 0, RTDP_API_LOCK_U32, ERRID_RTDB_LOCK_ERRH_MODULE_NOT_INIT);
         err = RTDB_ERR_MODULE_UNINITIALIZED;
     }
     else if (false == rtdp_x_config_str.lock_callback())
     {
-        errh_reportError(ERRH_WARNING, MODULE_RTDB, 0, RTDP_API_LOCK_U32, RTDP_ERR_LOCK_FAILED_U32);
+        errh_reportError(ERRH_WARNING, MODULE_RTDB, 0, RTDP_API_LOCK_U32, ERRID_RTDB_LOCK_LOCK_FAILED);
         err = RTDP_ERR_LOCK_FAILED;
     }
     else
@@ -248,7 +259,7 @@ rtdb_error_t rtdp_unlockDb(rtdb_id_t Id, rtdb_error_t Result)
     {
         if (blockedProgramWrite_B)
         {
-            errh_reportError(ERRH_NOTIF, MODULE_RTDB, (uint32_t) Id, RTDP_API_WRITE_U32, RTDP_ERR_BLOCKED_WRITE_U32);
+            errh_reportError(ERRH_NOTIF, MODULE_RTDB, (uint32_t) Id, RTDP_API_WRITE_U32, ERRID_RTDB_WRITE_BLOCKED_WRITE);
         }
         Result = RTDB_OK;
     }
@@ -310,7 +321,7 @@ void rtdp_run_5ms(void)
         {
             if (timedOut_aB[i_U32])
             {
-                errh_reportError(ERRH_NOTIF, MODULE_RTDB, i_U32, RTDP_API_RUN_U32, RTDP_ERR_OVERRIDE_TIMEOUT_U32);
+                errh_reportError(ERRH_NOTIF, MODULE_RTDB, i_U32, RTDP_API_RUN_U32, ERRID_RTDB_RUN_OVERRIDE_TIMEOUT);
             }
         }
     }

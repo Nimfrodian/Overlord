@@ -15,6 +15,13 @@
 
 #define TIMH_ERR_WRONG_CAN_ID_U32          ((uint32_t) 1)
 
+// Stable diagnostic IDs; never reuse an assigned value.
+#define ERRID_TIMH_INIT_ERRH_MODULE_ALREADY_INIT    1 // TIMH_API_INIT_U32 ERRH_MODULE_ALREADY_INIT
+#define ERRID_TIMH_INIT_ERRH_POINTER_IS_NULL        2 // TIMH_API_INIT_U32 ERRH_POINTER_IS_NULL
+#define ERRID_TIMH_CAN_PARSE_WRONG_CAN_ID           3 // TIMH_API_CAN_PARSE_U32 TIMH_ERR_WRONG_CAN_ID_U32
+#define ERRID_TIMH_READ_SYS_TI_ERRH_MODULE_NOT_INIT 4 // TIMH_API_READ_SYS_TI_U32 ERRH_MODULE_NOT_INIT
+#define ERRID_TIMH_DELAY_US_ERRH_MODULE_NOT_INIT    5 // TIMH_API_DELAY_US_U32 ERRH_MODULE_NOT_INIT
+
 typedef struct
 {
     int64_t (*timh_ti_us_sysTimeFunc_pfS64)(void);   ///< pointer to system time function

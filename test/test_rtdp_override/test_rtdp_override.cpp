@@ -46,7 +46,7 @@ static void test_blocked_writes_are_successful_counted_and_noted()
 
     TEST_ASSERT_EQUAL_UINT32(3, rtdp_getBlockedWriteCount());
     TEST_ASSERT_EQUAL_UINT32(3, test_errh_getReportCount());
-    expect_report(0, ERRH_NOTIF, RTDB_CANM_X_RXACTDIMMVAL, RTDP_API_WRITE_U32, RTDP_ERR_BLOCKED_WRITE_U32);
+    expect_report(0, ERRH_NOTIF, RTDB_CANM_X_RXACTDIMMVAL, RTDP_API_WRITE_U32, ERRID_RTDB_WRITE_BLOCKED_WRITE);
 }
 
 static void test_writes_to_a_variable_that_is_not_overridden_are_not_counted()
@@ -188,7 +188,7 @@ static void test_each_variable_has_its_own_timeout_that_is_reported()
     TEST_ASSERT_FALSE(is_overridden(RTDB_DIOM_X_INPUTSTATES));
     TEST_ASSERT_TRUE(is_overridden(RTDB_CANM_X_RXACTDIMMVAL));
     TEST_ASSERT_EQUAL_UINT32(1, test_errh_getReportCount());
-    expect_report(0, ERRH_NOTIF, RTDB_DIOM_X_INPUTSTATES, RTDP_API_RUN_U32, RTDP_ERR_OVERRIDE_TIMEOUT_U32);
+    expect_report(0, ERRH_NOTIF, RTDB_DIOM_X_INPUTSTATES, RTDP_API_RUN_U32, ERRID_RTDB_RUN_OVERRIDE_TIMEOUT);
 
     test_rtdp_advanceTime(RTDP_TI_MS_OVERRIDE_TIMEOUT_U32 / 2);
     rtdp_run_5ms();

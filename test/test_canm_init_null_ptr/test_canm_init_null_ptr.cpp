@@ -12,7 +12,7 @@ void test_canm_init_null_ptr(void)
         .moduleId = MODULE_CANM,
         .instanceId = 0,
         .apiId = CANM_API_INIT_U32,
-        .errorId = ERRH_POINTER_IS_NULL,
+        .errorId = ERRID_CANM_INIT_ERRH_POINTER_IS_NULL,
         .errorLvl = ERRH_ERROR_CRITICAL,
     };
     test_errh_isLastErrorAsExpected(expectedError);

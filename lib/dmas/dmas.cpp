@@ -49,7 +49,7 @@ tU32 dmas_U32_ms_getStreamingTime(tDMAS_STREAMINGTIMETYPE_E StreamingTimeSelecti
     }
     else
     {
-        errh_reportError(ERRH_ERROR_LOW, MODULE_DMAS, 0, DMAS_API_RUN_U32, DMAS_ERR_TIME_INDEX);
+        errh_reportError(ERRH_ERROR_LOW, MODULE_DMAS, 0, DMAS_API_RUN_U32, ERRID_DMAS_RUN_TIME_INDEX);
     }
     return ti_ms_toReturn_U32;
 }
@@ -318,7 +318,7 @@ static void dmas_queueResponse(const tDMAS_MESSAGEDATA_STR& Frame_str)
 {
     if (DMAS_NUM_OF_RESPONSES_U8 <= dmas_nr_responses_U8)
     {
-        errh_reportError(ERRH_WARNING, MODULE_DMAS, 0, DMAS_API_RUN_U32, DMAS_ERR_RESPONSE_QUEUE_FULL_U32);
+        errh_reportError(ERRH_WARNING, MODULE_DMAS, 0, DMAS_API_RUN_U32, ERRID_DMAS_RUN_RESPONSE_QUEUE_FULL);
     }
     else
     {
@@ -364,7 +364,7 @@ static tDMAS_STATUS_E dmas_startStream(const tDMAS_INPUTDATA_STR& Command_str)
     if (DMAS_MAX_NUM_OF_STREAMABLE_VARS_U8 == stream_U8)
     {
         status_E = DMAS_STATUS_STREAM_TABLE_FULL;
-        errh_reportError(ERRH_NOTIF, MODULE_DMAS, 0, DMAS_API_RUN_U32, DMAS_ERR_STREAM_TABLE_FULL_U32);
+        errh_reportError(ERRH_NOTIF, MODULE_DMAS, 0, DMAS_API_RUN_U32, ERRID_DMAS_RUN_STREAM_TABLE_FULL);
     }
     else
     {
@@ -441,7 +441,7 @@ static void dmas_processCommand(const tDMAS_INPUTDATA_STR& Command_str)
         }
         default:
         {
-            errh_reportError(ERRH_NOTIF, MODULE_DMAS, 0, DMAS_API_RUN_U32, DMAS_ERR_WRONG_COMMAND_TYPE_U32);
+            errh_reportError(ERRH_NOTIF, MODULE_DMAS, 0, DMAS_API_RUN_U32, ERRID_DMAS_RUN_WRONG_COMMAND_TYPE);
             break;
         }
     }
@@ -465,11 +465,11 @@ void dmas_init(tDMAS_INITDATA_STR* DmasCfg)
 {
     if (true == dmas_s_moduleInit_tB)
     {
-        errh_reportError(ERRH_NOTIF, MODULE_DMAS, 0, DMAS_API_INIT_U32, ERRH_MODULE_ALREADY_INIT);
+        errh_reportError(ERRH_NOTIF, MODULE_DMAS, 0, DMAS_API_INIT_U32, ERRID_DMAS_INIT_ERRH_MODULE_ALREADY_INIT);
     }
     else if (NULL == DmasCfg)
     {
-        errh_reportError(ERRH_ERROR_CRITICAL, MODULE_DMAS, 0, DMAS_API_INIT_U32, ERRH_POINTER_IS_NULL);
+        errh_reportError(ERRH_ERROR_CRITICAL, MODULE_DMAS, 0, DMAS_API_INIT_U32, ERRID_DMAS_INIT_ERRH_POINTER_IS_NULL);
     }
     else
     {
@@ -544,7 +544,7 @@ void dmas_canMsgParse_ev(uint8_t* DataPtr, uint32_t* MsgIdPtr)
 {
     if (false == dmas_s_moduleInit_tB)
     {
-        errh_reportError(ERRH_ERROR_CRITICAL, MODULE_DMAS, 0, DMAS_API_CAN_PARSE_U32, ERRH_MODULE_NOT_INIT);
+        errh_reportError(ERRH_ERROR_CRITICAL, MODULE_DMAS, 0, DMAS_API_CAN_PARSE_U32, ERRID_DMAS_CAN_PARSE_ERRH_MODULE_NOT_INIT);
     }
     else
     {
@@ -554,21 +554,21 @@ void dmas_canMsgParse_ev(uint8_t* DataPtr, uint32_t* MsgIdPtr)
 
         if (DMAS_NUM_OF_MODES <= modeType_U32)
         {
-            errh_reportError(ERRH_ERROR_LOW, MODULE_DMAS, 0, DMAS_API_CAN_PARSE_U32, DMAS_ERR_MODE_OUT_OF_BOUNDS_U32);
+            errh_reportError(ERRH_ERROR_LOW, MODULE_DMAS, 0, DMAS_API_CAN_PARSE_U32, ERRID_DMAS_CAN_PARSE_MODE_OUT_OF_BOUNDS);
         }
         else if (DMAS_NUM_OF_TYPES <= varType_U32)
         {
-            errh_reportError(ERRH_ERROR_LOW, MODULE_DMAS, 0, DMAS_API_CAN_PARSE_U32, DMAS_ERR_VAR_TYPE_OUT_OF_BOUNDS_U32);
+            errh_reportError(ERRH_ERROR_LOW, MODULE_DMAS, 0, DMAS_API_CAN_PARSE_U32, ERRID_DMAS_CAN_PARSE_VAR_TYPE_OUT_OF_BOUNDS);
         }
         else if ((DMAS_NUM_OF_STREAMABLE_TIMES <= streamIntervalIndex_U32) && (DMAS_MODE_READ_REQ == modeType_U32))
         {
-            errh_reportError(ERRH_ERROR_LOW, MODULE_DMAS, 0, DMAS_API_CAN_PARSE_U32, DMAS_ERR_TIME_INDEX);
+            errh_reportError(ERRH_ERROR_LOW, MODULE_DMAS, 0, DMAS_API_CAN_PARSE_U32, ERRID_DMAS_CAN_PARSE_TIME_INDEX);
         }
         else
         {
             if (true == dmas_x_inputData_str.dataReady_U8)
             {
-                errh_reportError(ERRH_WARNING, MODULE_DMAS, 0, DMAS_API_CAN_PARSE_U32, DMAS_ERR_DATA_OVERWRITE_U32);
+                errh_reportError(ERRH_WARNING, MODULE_DMAS, 0, DMAS_API_CAN_PARSE_U32, ERRID_DMAS_CAN_PARSE_DATA_OVERWRITE);
             }
 
             dmas_x_inputData_str.mode_E = (tDMAS_MODETYPE_E) modeType_U32;

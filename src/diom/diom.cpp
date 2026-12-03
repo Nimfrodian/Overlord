@@ -146,11 +146,11 @@ void diom_init(tDIOM_INITDATA_STR* DiomCfg)
 {
     if (true == diom_s_moduleInit_tB)
     {
-        errh_reportError(ERRH_NOTIF, MODULE_DIOM, 0, DIOM_API_INIT_U32, ERRH_MODULE_ALREADY_INIT);
+        errh_reportError(ERRH_NOTIF, MODULE_DIOM, 0, DIOM_API_INIT_U32, ERRID_DIOM_INIT_ERRH_MODULE_ALREADY_INIT);
     }
     else if (NULL == DiomCfg)
     {
-        errh_reportError(ERRH_ERROR_CRITICAL, MODULE_DIOM, 0, DIOM_API_INIT_U32, ERRH_POINTER_IS_NULL);
+        errh_reportError(ERRH_ERROR_CRITICAL, MODULE_DIOM, 0, DIOM_API_INIT_U32, ERRID_DIOM_INIT_ERRH_POINTER_IS_NULL);
     }
     else
     {
@@ -194,7 +194,7 @@ void diom_init(tDIOM_INITDATA_STR* DiomCfg)
         if (pdPASS != xTaskCreatePinnedToCore(diom_publishTask, "diom_publish", 4096, nullptr, 2, nullptr, 0))
         {
             rtdp_setQuality(RTDB_DIOM_X_INPUTSTATES, RTDB_QUALITY_UNRELIABLE);
-            errh_reportError(ERRH_ERROR_CRITICAL, MODULE_DIOM, 0, DIOM_API_INIT_U32, DIOM_ERR_TASK_CREATE_U32);
+            errh_reportError(ERRH_ERROR_CRITICAL, MODULE_DIOM, 0, DIOM_API_INIT_U32, ERRID_DIOM_INIT_TASK_CREATE);
         }
     }
 }

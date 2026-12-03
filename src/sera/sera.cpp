@@ -7,11 +7,11 @@ void sera_init(tSERA_INITDATA_STR* SeraCfg)
 {
     if (true == sera_s_moduleInit_tB)
     {
-        errh_reportError(ERRH_NOTIF, MODULE_SERA, 0, SERA_API_INIT_U32, ERRH_MODULE_ALREADY_INIT);
+        errh_reportError(ERRH_NOTIF, MODULE_SERA, 0, SERA_API_INIT_U32, ERRID_SERA_INIT_ERRH_MODULE_ALREADY_INIT);
     }
     else if (NULL == SeraCfg)
     {
-        errh_reportError(ERRH_ERROR_CRITICAL, MODULE_SERA, 0, SERA_API_INIT_U32, ERRH_POINTER_IS_NULL);
+        errh_reportError(ERRH_ERROR_CRITICAL, MODULE_SERA, 0, SERA_API_INIT_U32, ERRID_SERA_INIT_ERRH_POINTER_IS_NULL);
     }
     else
     {
@@ -41,11 +41,11 @@ uint32_t sera_print(const char* Text, ...)
 
     if (false == sera_s_moduleInit_tB)
     {
-        errh_reportError(ERRH_WARNING, MODULE_SERA, 0, SERA_API_WRITE_U32, ERRH_MODULE_NOT_INIT);
+        errh_reportError(ERRH_WARNING, MODULE_SERA, 0, SERA_API_WRITE_U32, ERRID_SERA_WRITE_ERRH_MODULE_NOT_INIT);
     }
     else if (NULL == Text)
     {
-        errh_reportError(ERRH_WARNING, MODULE_SERA, 0, SERA_API_WRITE_U32, ERRH_POINTER_IS_NULL);
+        errh_reportError(ERRH_WARNING, MODULE_SERA, 0, SERA_API_WRITE_U32, ERRID_SERA_WRITE_ERRH_POINTER_IS_NULL);
     }
     else
     {
@@ -83,11 +83,11 @@ uint32_t sera_read(char* Buffer, uint32_t BuffLength)
     uint32_t bytesRead = 0;
     if (false == sera_s_moduleInit_tB)
     {
-        errh_reportError(ERRH_WARNING, MODULE_SERA, 0, SERA_API_READ_U32, ERRH_MODULE_NOT_INIT);
+        errh_reportError(ERRH_WARNING, MODULE_SERA, 0, SERA_API_READ_U32, ERRID_SERA_READ_ERRH_MODULE_NOT_INIT);
     }
     else if (NULL == Buffer)
     {
-        errh_reportError(ERRH_WARNING, MODULE_SERA, 0, SERA_API_READ_U32, ERRH_POINTER_IS_NULL);
+        errh_reportError(ERRH_WARNING, MODULE_SERA, 0, SERA_API_READ_U32, ERRID_SERA_READ_ERRH_POINTER_IS_NULL);
     }
     else
     {
